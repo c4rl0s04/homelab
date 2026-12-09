@@ -10,8 +10,8 @@
 
 ## 3. Add the services
 
-- [ ] 3.1 Add `cobalt-api` and `cobalt-web` to `stacks/tools/compose.yaml`: pinned image and build, log cap, `127.0.0.1` ports (3010 for the API, 3009 for the web page), `proxy` network, CPU limit on the API, key file read-only from `${DATA_ROOT}/cobalt/keys.json`, environment from design.md. Verified by `bash scripts/check.sh`.
-- [ ] 3.2 Document both in `stacks/tools/README.md` (variables, the key file and how to create and rotate it, what is backed up, license note, dated checklist). Verified by reading the README against the compose file.
+- [x] 3.1 Add `cobalt-api` and `cobalt-web` to `stacks/tools/compose.yaml`: pinned image and build, log cap, `127.0.0.1` ports (3010 for the API, 3009 for the web page), `proxy` network, CPU limit on the API, key file read-only from `${DATA_ROOT}/cobalt/keys.json`, environment from design.md. Verified by `bash scripts/check.sh`.
+- [x] 3.2 Document both in `stacks/tools/README.md` (variables, the key file and how to create and rotate it, what is backed up, license note, dated checklist). Verified by reading the README against the compose file.
 
 ## 4. Register the service
 

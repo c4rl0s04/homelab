@@ -72,6 +72,46 @@ services:
     networks:
       - proxy # browser.casa.home
 
+  # Save media from a pasted link (cobalt). The API fetches and remuxes; the page below calls it.
+  cobalt-api:
+    image: ghcr.io/imputnet/cobalt:11.7.1
+    container_name: cobalt-api
+    init: true
+    read_only: true
+    cpus: 2 # remuxing can spike; keep it from slowing npm and Tinyauth
+    logging: *logging
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${COBALT_API_PORT:-3010}:9000"
+    environment:
+      # The API must be at the root of its own name: tunnel links and the page both use only its origin.
+      API_URL: http://cobalt-api.casa.home/
+      # The page calls the API from another origin, so Tinyauth cannot cover it: require a key instead.
+      API_AUTH_REQUIRED: "1"
+      API_KEY_URL: file:///keys.json
+      CORS_WILDCARD: "0"
+      CORS_URL: http://cobalt.casa.home
+    volumes:
+      # Must exist before the first deploy, or Docker creates a folder here (see the README).
+      - ${DATA_ROOT:?Set DATA_ROOT}/cobalt/keys.json:/keys.json:ro
+    networks:
+      - proxy # cobalt-api.casa.home
+
+  # The cobalt web page, built here from source: upstream publishes no image for it.
+  cobalt-web:
+    build:
+      context: ./cobalt-web
+      args:
+        WEB_DEFAULT_API: http://cobalt-api.casa.home/
+    image: cobalt-web:11.7.1 # keep in step with cobalt-api and COBALT_COMMIT in the Dockerfile
+    container_name: cobalt-web
+    logging: *logging
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${COBALT_WEB_PORT:-3009}:80"
+    networks:
+      - proxy # cobalt.casa.home
+
 networks:
   proxy:
     name: proxy
