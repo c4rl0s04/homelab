@@ -6,9 +6,8 @@ Saving a video or audio clip from a social network today means using a public we
 
 ## What Changes
 
-- Add the cobalt API (`ghcr.io/imputnet/cobalt`, pinned to 11.7.1) to the `tools` stack.
-- Add the cobalt web page, which has no official image: a small image built in this repository from the cobalt source at a pinned commit, serving the static build.
-- Serve both on one name, `cobalt.casa.home`: the page at `/` and the API at `/api/`, behind Tinyauth like the other tools.
+- Add the cobalt API (`ghcr.io/imputnet/cobalt`, pinned to 11.7.1) to the `tools` stack, at `cobalt-api.casa.home`, requiring an API key.
+- Add the cobalt web page, which has no official image: a small image built in this repository from the cobalt source at the API's commit, serving the static build at `cobalt.casa.home` behind Tinyauth.
 - Register it the way every web service is registered: name table, Uptime Kuma monitor, portal card, architecture map and README.
 - Move Cobalt from the roadmap to the deployed services in the README.
 
@@ -33,7 +32,7 @@ None.
 ## Impact
 
 - `stacks/tools/compose.yaml`: two new services, `cobalt-api` and `cobalt-web`.
-- New build context for the web image (Dockerfile only; no application code).
-- State outside Git: an npm proxy host with a custom `/api/` location and the Tinyauth block, an Uptime Kuma monitor.
+- New build context `stacks/tools/cobalt-web/` (Dockerfile and nginx config; no application code).
+- State outside Git: the API key file under `DATA_ROOT`, two npm proxy hosts, an Uptime Kuma monitor, and the key entered once in each browser's cobalt settings.
 - Docs: `stacks/tools/README.md`, `stacks/infra/README.md` name table, `stacks/portal/compose.yaml` card, `docs/architecture.html` and its PNGs, root `README.md`.
-- Resources: the API holds tunnels in memory only; no data under `DATA_ROOT` and nothing new to back up.
+- Backups: only the small key file, already under `DATA_ROOT`.
