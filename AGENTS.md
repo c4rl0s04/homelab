@@ -2,6 +2,14 @@
 
 Read `README.md` first: it defines the stack layout, layers and portability rules. Every new stack must follow them.
 
+## Commands
+
+```sh
+bash scripts/check.sh   # validates every stack's Compose file; CI runs the same script
+```
+
+On the Windows host, run it from Git Bash: in PowerShell, `bash` can resolve to WSL instead. There is no build or deploy command: the owner deploys by syncing the stack in Dockhand after a merge.
+
 ## Current state
 
 - `stacks/dockhand` (the manager, started by hand) deploys every other stack as a Git stack: `infra` (AdGuard, Nginx Proxy Manager, Tinyauth, Backrest), `media`, `trek`, `monitoring` (Uptime Kuma, Beszel), `portal` (Homepage) and `tools` (PairDrop, Stirling-PDF, Neko). See each stack's checklist before relying on Dockhand behaviour.
@@ -44,12 +52,29 @@ Compose files are only part of the homelab. This state is kept in each app's dat
 - `docs/architecture.html` is the architecture map (self-contained, logos inlined); `docs/architecture.png` and `docs/architecture-dark.png` are its screenshots used by `README.md`. Update it in the same change that adds, removes or moves a stack or a service, then re-render both PNGs (headless Chromium/Edge, window 1640x1250, scale 2; dark = `data-theme="dark"` on `<html>`). Keep it to what is actually deployed; planned items stay in the README roadmap.
 - `README.md` is the public showcase; operator detail belongs in each stack's README. Screenshots live in `docs/screens/`; retake the affected one when a UI changes visibly, and check it for private data (usernames, IPs, visited domains) before committing.
 
+## Workflow
+
+Work is sized S, M or L:
+
+- **S** (fix, tweak, documentation): issue → branch → check → PR.
+- **M** (a new service, or a change in how a stack behaves): plan it as an OpenSpec change (`openspec-propose`), wait for the owner's approval, implement it (`openspec-apply-change`), open a PR, and archive the change after merge (`openspec-archive-change`).
+- **L** (a new layer, a host migration, a change to DNS, login or backups for everything): record the decision in the README's design decisions or an ADR in `docs/adr/` before the OpenSpec changes.
+
+`openspec/specs/` describes current behavior; specs are added for a stack when a change touches it. Steps that happen in an app's UI (the state outside Git above) go into the change's tasks so they are not forgotten.
+
+## Done means
+
+- `bash scripts/check.sh` passes.
+- The owning stack README, the name table, the architecture map and the root README are updated as the checklists above require.
+- The PR lists the steps the owner must do outside Git (Dockhand variables, proxy hosts, monitors) and how the change was verified.
+- The owner merges and syncs in Dockhand; agents never deploy.
+
 ## Safety
 
 - Secrets, host files (`hosts/*.env` except the example) and application data never enter Git.
 - Pin image versions; no `latest`.
 - Do not expose Dockhand or any admin UI to the internet.
-- Validate Compose before committing: `docker compose -f stacks/<name>/compose.yaml --env-file hosts/example.env config --quiet`, adding `--env-file stacks/<name>/.env.example` for stacks that have one (`media`, `trek`).
+- Validate Compose before committing: `bash scripts/check.sh`. For one stack: `docker compose -f stacks/<name>/compose.yaml --env-file hosts/example.env config --quiet`, adding `--env-file stacks/<name>/.env.example` for stacks that have one (`media`, `trek`).
 
 ## Git
 
