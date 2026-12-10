@@ -156,6 +156,11 @@ configs:
               href: http://pdf.casa.home
               description: Herramientas PDF
               siteMonitor: http://stirling-pdf:8080
+          - Cobalt:
+              icon: mdi-download-circle-outline
+              href: http://cobalt.casa.home
+              description: Guardar vídeos y audio de un enlace
+              siteMonitor: http://cobalt-api:9000
           - Neko:
               icon: firefox.png
               href: http://browser.casa.home
@@ -451,6 +456,7 @@ configs:
           "TREK": { what: "Planifica viajes: días, sitios, reservas, presupuesto y maleta.", stack: "trek", login: "Cuentas propias de TREK", addr: "trek:3000", tip: "Claude también puede organizar viajes aquí a través de su conexión MCP." },
           "PairDrop": { what: "Pasa archivos entre dispositivos de casa, como AirDrop.", stack: "tools", login: "Sin login: cualquiera en el Wi-Fi de casa", addr: "pairdrop:3000", tip: "Ábrelo en los dos dispositivos; los archivos van directos de uno a otro." },
           "Stirling-PDF": { what: "Une, divide, comprime, firma y pasa OCR a PDFs sin subirlos a ninguna web.", stack: "tools", login: TINY, addr: "stirling-pdf:8080", tip: "El OCR reconoce texto en español." },
+          "Cobalt": { what: "Guarda vídeo o audio pegando un enlace de YouTube, Instagram, TikTok, Reddit y más.", stack: "tools", login: TINY, addr: "cobalt-web:80 · API cobalt-api:9000", tip: "La primera vez, pega la clave de la API en ajustes → instances; la explica stacks/tools/README.md." },
           "Dockhand": { what: "Despliega y controla todos los stacks desde las recetas de Git.", stack: "dockhand", login: "Login común y después el suyo propio", addr: "dockhand:3000", tip: "Controla todo el homelab, por eso tiene dos cerrojos." },
           "Uptime Kuma": { what: "Comprueba cada minuto que cada servicio responde.", stack: "monitoring", login: TINY, addr: "uptime-kuma:3001" },
           "AdGuard": { what: "El DNS de casa: bloquea anuncios y resuelve los nombres .casa.home.", stack: "infra", login: TINY, addr: "adguardhome:3000" },

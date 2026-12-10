@@ -15,9 +15,9 @@
 
 ## 4. Register the service
 
-- [ ] 4.1 Add `cobalt.casa.home` (Tinyauth) and `cobalt-api.casa.home` (no Tinyauth, key required) to the name table in `stacks/infra/README.md`. Verified by review.
-- [ ] 4.2 Add a portal card and its `INFO` entry in `stacks/portal/compose.yaml`. Verified by `bash scripts/check.sh`.
-- [ ] 4.3 Add Cobalt to `docs/architecture.html` and re-render both PNGs; move it from the roadmap to the `tools` section of the root README. Verified by viewing the PNGs.
+- [x] 4.1 Add `cobalt.casa.home` (Tinyauth) and `cobalt-api.casa.home` (no Tinyauth, key required) to the name table in `stacks/infra/README.md`. Verified by review.
+- [x] 4.2 Add a portal card and its `INFO` entry in `stacks/portal/compose.yaml`. Verified by `bash scripts/check.sh`.
+- [x] 4.3 Add Cobalt to `docs/architecture.html` and re-render both PNGs; move it from the roadmap to the `tools` section of the root README. Verified by viewing the PNGs.
 
 ## 5. Owner steps (outside Git)
 
@@ -30,7 +30,7 @@
 
 ## 6. Final check
 
-- [ ] 6.1 Run `bash scripts/check.sh`; it passes.
+- [x] 6.1 Run `bash scripts/check.sh`; it passes.
 
 ## Workflow follow-up
 
