@@ -21,12 +21,12 @@
 
 ## 5. Owner steps (outside Git)
 
-- [ ] 5.1 Owner: create `${DATA_ROOT}/cobalt/keys.json` with one key as documented in `stacks/tools/README.md`. Verified when the file exists and is valid JSON.
-- [ ] 5.2 Owner: sync the `tools` stack in Dockhand. Verified when both containers run and the API log says the keys loaded.
-- [ ] 5.3 Owner: create the npm proxy hosts `cobalt.casa.home` → `cobalt-web:80` with the Tinyauth block, and `cobalt-api.casa.home` → `cobalt-api:9000` without it. Verified when the page loads after login.
-- [ ] 5.4 Owner: in each browser, enter the key in cobalt's settings (instances → instance access key) and download a public link; if in-browser remuxing stalls, set local processing to disabled. Verified when the file downloads.
-- [ ] 5.5 Owner: add an Uptime Kuma monitor for `cobalt-api` and put it on the `homelab` status page. Verified when the monitor is up.
-- [ ] 5.6 Owner: from another device, check that ports 3009 and 3010 are refused, that the page without a session redirects to the login, and that the API without a key answers `error.api.auth.key.missing`.
+- [x] 5.1 Owner: create `${DATA_ROOT}/cobalt/keys.json` with one key as documented in `stacks/tools/README.md`. Verified when the file exists and is valid JSON.
+- [x] 5.2 Owner: sync the `tools` stack in Dockhand. Verified when both containers run and the API log says the keys loaded.
+- [x] 5.3 Owner: create the npm proxy hosts `cobalt.casa.home` → `cobalt-web:80` with the Tinyauth block, and `cobalt-api.casa.home` → `cobalt-api:9000` without it. Verified when the page loads after login.
+- [x] 5.4 Owner: in each browser, enter the key in cobalt's settings (instances → instance access key) and download a public link; if in-browser remuxing stalls, set local processing to disabled. Verified when the file downloads.
+- [x] 5.5 Owner: add an Uptime Kuma monitor for `cobalt-api` and put it on the `homelab` status page. Verified when the monitor is up.
+- [x] 5.6 Owner: from another device, check that ports 3009 and 3010 are refused, that the page without a session redirects to the login, and that the API without a key answers `error.api.auth.key.missing`.
 
 ## 6. Final check
 

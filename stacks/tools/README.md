@@ -74,6 +74,6 @@ npm proxy hosts:
 - [x] Portal cards and Uptime Kuma monitors added (2026-11-15, both green).
 - [x] Spanish OCR: `tesseract --list-langs` in the container lists `spa` (PR #25).
 - [x] Cobalt tested locally (2026-12-10, 11.7.1): the API refuses requests without a key, a YouTube download works with one, and the built page called the keyed API on another origin and offered the download.
-- [ ] Cobalt deployed: key file created, both containers running, the API log says the keys loaded.
-- [ ] Cobalt in a normal browser: page behind Tinyauth, key saved in its settings, a public link downloads (note whether in-browser remuxing works).
-- [ ] Cobalt: ports 3009/3010 not reachable from the LAN; the API without a key answers `error.api.auth.key.missing`; portal card and Kuma monitor green.
+- [x] Cobalt deployed (2026-12-10): key file created, both containers running, the API log says the keys loaded.
+- [x] Cobalt in a normal browser (2026-12-10, desktop browser on Windows): page behind Tinyauth, key saved in its settings, a YouTube link downloads; the page fetched the video and audio tunnels separately, so in-browser remuxing ran.
+- [x] Cobalt (2026-12-10): ports 3009/3010 closed on the LAN address; `cobalt.casa.home` redirects to Tinyauth; the API without a key answers `error.api.auth.key.missing`; CORS only for `cobalt.casa.home`; Kuma monitor up and on the `homelab` status page.
