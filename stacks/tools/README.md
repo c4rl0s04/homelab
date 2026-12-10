@@ -7,6 +7,8 @@ Small everyday tools with no shared state, so they can be stopped or redeployed 
 | [PairDrop](https://github.com/schlagmichdoch/PairDrop) | Send files between devices on the home network, like AirDrop | `drop.casa.home` → `pairdrop:3000` | None: anyone on the home network can use it |
 | [Neko](https://github.com/m1k1o/neko) | A Firefox inside a container, streamed to any device; several people can use it at once | `browser.casa.home` → `neko:8080` | Tinyauth (its own login is off) |
 | [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF) | Merge, split, compress, OCR and sign PDFs locally | `pdf.casa.home` → `stirling-pdf:8080` | Tinyauth (its own login is off) |
+| [Cobalt](https://github.com/imputnet/cobalt) page | Save video or audio from a pasted link (YouTube, Instagram, TikTok, Reddit…) | `cobalt.casa.home` → `cobalt-web:80` | Tinyauth |
+| Cobalt API | Fetches and remuxes the media for the page | `cobalt-api.casa.home` → `cobalt-api:9000` | API key (see below) |
 
 ## Deploy with Dockhand
 
@@ -18,13 +20,17 @@ Git stack `tools`: repository `homelab`, branch `main`, compose file `stacks/too
 | `TZ` | `Europe/Madrid` |
 | `HOST_IP` | This machine's LAN address, reserved in the router (e.g. `192.168.1.10`) |
 
-Optional: `PAIRDROP_PORT` (3005), `STIRLING_PDF_PORT` (3006), `NEKO_PORT` (3008), all on `127.0.0.1` only.
+Optional: `PAIRDROP_PORT` (3005), `STIRLING_PDF_PORT` (3006), `NEKO_PORT` (3008), `COBALT_WEB_PORT` (3009), `COBALT_API_PORT` (3010), all on `127.0.0.1` only.
+
+Before the first deploy with Cobalt, create its key file (see Notes). If it is missing, Docker creates a folder in its place and the API does not start.
 
 npm proxy hosts:
 
 - `drop.casa.home` → `http://pairdrop:3000`, websockets on, no Tinyauth. PairDrop groups devices by the client address npm passes in `X-Forwarded-For`; private addresses all count as one network, so every device at home sees the others.
 - `browser.casa.home` → `http://neko:8080`, websockets on, with the Tinyauth block.
 - `pdf.casa.home` → `http://stirling-pdf:8080`, with the Tinyauth block from `stacks/infra/README.md`.
+- `cobalt.casa.home` → `http://cobalt-web:80`, with the Tinyauth block.
+- `cobalt-api.casa.home` → `http://cobalt-api:9000`, **without** the Tinyauth block: the page calls it from another origin, where the login cookie is not sent. The API key protects it instead.
 
 ## Notes
 
@@ -45,6 +51,19 @@ npm proxy hosts:
   - The browser is not saved: a redeploy starts it clean.
   - It uses up to 3 GB of memory.
 
+- **Cobalt** has two parts. The API is the official image. The page has no official image: `cobalt-web/` builds it from the cobalt source at the API's commit (Dockhand builds it on deploy) and serves it with nginx.
+  - **Key file.** The API refuses requests without a key. Create `${DATA_ROOT}/cobalt/keys.json` with a new UUID as the key:
+
+    ```json
+    { "<uuid>": { "name": "home", "limit": "unlimited" } }
+    ```
+
+    In PowerShell, `[guid]::NewGuid()` makes one. In each browser, open cobalt's settings → instances → "use an instance access key" and paste it once. To rotate it, replace the UUID and redeploy. The file is backed up with `DATA_ROOT`; keep it out of Git.
+  - **Local processing.** By default the page may remux in the browser. If a download stalls at "starting remuxing", set settings → local processing → disabled, so the API does it.
+  - **Updating.** Bump `cobalt-api` and the `cobalt-web` tag together, and set `COBALT_COMMIT` in `cobalt-web/Dockerfile` to the commit the new API reports at `http://cobalt-api.casa.home/` (`git.commit`). Recheck a download: the API builds its download links from `API_URL`'s origin only, so it must stay at the root of its own name.
+  - YouTube sometimes blocks downloads from servers; logged-in content and YouTube session tokens are not set up.
+  - The page's code is CC-BY-NC-SA-4.0 and its branding is copyrighted: personal, non-commercial, unmodified use only.
+
 ## Checklist
 
 - [x] Deployed as a Git stack (2026-11-15); `drop.casa.home` answers (websocket upgrade 101) and `pdf.casa.home` redirects to Tinyauth; ports 3005/3006 are not reachable from the LAN.
@@ -54,3 +73,7 @@ npm proxy hosts:
 - [ ] Neko on a phone: video, typing and clicking.
 - [x] Portal cards and Uptime Kuma monitors added (2026-11-15, both green).
 - [x] Spanish OCR: `tesseract --list-langs` in the container lists `spa` (PR #25).
+- [x] Cobalt tested locally (2026-12-10, 11.7.1): the API refuses requests without a key, a YouTube download works with one, and the built page called the keyed API on another origin and offered the download.
+- [ ] Cobalt deployed: key file created, both containers running, the API log says the keys loaded.
+- [ ] Cobalt in a normal browser: page behind Tinyauth, key saved in its settings, a public link downloads (note whether in-browser remuxing works).
+- [ ] Cobalt: ports 3009/3010 not reachable from the LAN; the API without a key answers `error.api.auth.key.missing`; portal card and Kuma monitor green.

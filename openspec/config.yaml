@@ -1,0 +1,18 @@
+schema: spec-driven
+
+context: |
+  Write all artifacts in English.
+  Personal homelab: independent Docker Compose stacks in Git, deployed by Dockhand when the owner syncs a stack after a merge.
+  Much of the state lives outside Git (proxy hosts, DNS rewrite, Tinyauth users, monitors, backup plan); AGENTS.md lists it.
+  The current host is a Windows PC with Docker Desktop that is not always on; a Linux mini PC is planned, so changes must stay portable.
+
+rules:
+  proposal:
+    - State what is out of scope.
+    - Link the GitHub issue when there is one.
+  design:
+    - Say which stack owns the change and what state outside Git it needs.
+  tasks:
+    - Each task is small enough to review in one sitting and names how it is verified.
+    - List the steps done in an app's UI or in Dockhand as their own tasks, marked as owner steps.
+    - End with a task that runs bash scripts/check.sh.

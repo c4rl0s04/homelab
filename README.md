@@ -2,9 +2,9 @@
 
 <p align="center">
   <img alt="7 stacks" src="https://img.shields.io/badge/Docker_Compose-7_stacks-2496ED?logo=docker&logoColor=white">
-  <img alt="23 containers" src="https://img.shields.io/badge/containers-23-0db7ed">
+  <img alt="25 containers" src="https://img.shields.io/badge/containers-25-0db7ed">
   <img alt="Deployed by Dockhand" src="https://img.shields.io/badge/deployed_by-Dockhand-0f766e">
-  <img alt="17 monitors" src="https://img.shields.io/badge/Uptime_Kuma-17_monitors-5cdd8b">
+  <img alt="18 monitors" src="https://img.shields.io/badge/Uptime_Kuma-18_monitors-5cdd8b">
   <img alt="Nightly backups" src="https://img.shields.io/badge/backups-nightly,_encrypted-6366f1">
   <img alt="Host" src="https://img.shields.io/badge/host-Windows_today,_Linux_next-64748b">
 </p>
@@ -23,7 +23,7 @@ A personal homelab built as **independent Docker Compose stacks, versioned in Gi
 - **One login for everything.** Tinyauth sits in front of the admin UIs. Their own logins are switched off and their ports listen only on `127.0.0.1`, so nobody on the network can go around it.
 - **Downloads only through the VPN.** qBittorrent has no network of its own: it shares Gluetun's, and Gluetun only lets traffic out through the ProtonVPN WireGuard tunnel. A sidecar keeps the forwarded port in sync.
 - **Watched and backed up.**
-  - Uptime Kuma checks 17 services every minute.
+  - Uptime Kuma checks 18 services every minute.
   - Beszel keeps CPU, memory and GPU history for the host and each container.
   - Backrest makes encrypted, deduplicated backups of all app data every night to a second disk.
 - **Portable by design.** Compose files hold no host paths: every path comes from a variable (`DATA_ROOT`, `MEDIA_ROOT`, `BACKUP_ROOT`).
@@ -61,7 +61,7 @@ A personal homelab built as **independent Docker Compose stacks, versioned in Gi
     <td align="center"><img src="docs/logos/pairdrop.png" height="40" alt=""><br><b>PairDrop</b><br><sub>file sharing</sub></td>
     <td align="center"><img src="docs/logos/stirling.svg" height="40" alt=""><br><b>Stirling-PDF</b><br><sub>pdf toolbox</sub></td>
     <td align="center"><img src="docs/logos/neko.svg" height="40" alt=""><br><b>Neko</b><br><sub>shared browser</sub></td>
-    <td align="center"></td>
+    <td align="center"><img src="docs/logos/cobalt.png" height="40" alt=""><br><b>Cobalt</b><br><sub>media downloader</sub></td>
   </tr>
 </table>
 
@@ -129,7 +129,7 @@ A small pipeline where each app does one job:
 
 ### `monitoring`: is it up, and what is it using
 
-- **Uptime Kuma** checks all 17 services every minute by container name. It also publishes a status page.
+- **Uptime Kuma** checks all 18 services every minute by container name. It also publishes a status page.
 - **Beszel** keeps the history of CPU, memory, disk, network and GPU for the host and for every container. Its agent reads Docker through a read-only socket proxy, never the socket itself.
 
 ![Beszel: CPU and memory history for the host and per container](docs/screens/beszel.png)
@@ -146,6 +146,7 @@ A small pipeline where each app does one job:
 
 - **Stirling-PDF**: merge, split, compress, sign and OCR PDFs (with Spanish OCR), without uploading them anywhere.
 - **PairDrop**: AirDrop for every device at home; files go device to device over WebRTC.
+- **Cobalt**: paste a link from YouTube, Instagram, TikTok or Reddit and save the video or audio, without ad-filled download sites. The page sits behind Tinyauth; its API is on its own name and needs a key.
 - **Neko**: a Firefox running in a container and streamed to any device over WebRTC. Several people can share it, and it starts clean on every deploy. It is kept but switched off by default (a Compose profile): over this network it was too slow for daily use.
 
 <table>
@@ -226,7 +227,6 @@ Each stack README lists its own variables and first-start steps.
 | Tailscale for remote access to `*.casa.home` | Subnet route and DNS setup |
 | Vaultwarden (homelab passwords) | HTTPS (Tailscale certificates) |
 | Local AI: Ollama with offline Wikipedia (Kiwix) | GPU passthrough already verified on this host; needs more Docker memory |
-| [Cobalt](https://github.com/imputnet/cobalt) media downloader (`tools`) | Packaging and access checks |
 | [Soulbeet](https://github.com/terry90/soulbeet) music downloader (Soulseek through slskd, tagged by beets) | A music library and player (Jellyfin music or Navidrome); slskd behind the VPN like qBittorrent |
 | Immich (photos) | Photo storage and an offsite backup |
 | Home Assistant (WiZ lights, HomePod) | The mini PC (host networking) |
