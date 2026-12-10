@@ -23,7 +23,7 @@ A personal homelab built as **independent Docker Compose stacks, versioned in Gi
 - **One login for everything.** Tinyauth sits in front of the admin UIs. Their own logins are switched off and their ports listen only on `127.0.0.1`, so nobody on the network can go around it.
 - **Downloads only through the VPN.** qBittorrent has no network of its own: it shares Gluetun's, and Gluetun only lets traffic out through the ProtonVPN WireGuard tunnel. A sidecar keeps the forwarded port in sync.
 - **Watched and backed up.**
-  - Uptime Kuma checks 18 services every minute.
+  - Uptime Kuma checks 17 services every minute (18 monitors; Neko's is paused while it is off).
   - Beszel keeps CPU, memory and GPU history for the host and each container.
   - Backrest makes encrypted, deduplicated backups of all app data every night to a second disk.
 - **Portable by design.** Compose files hold no host paths: every path comes from a variable (`DATA_ROOT`, `MEDIA_ROOT`, `BACKUP_ROOT`).
@@ -129,7 +129,7 @@ A small pipeline where each app does one job:
 
 ### `monitoring`: is it up, and what is it using
 
-- **Uptime Kuma** checks all 18 services every minute by container name. It also publishes a status page.
+- **Uptime Kuma** checks 17 services every minute by container name (Neko's monitor is paused while Neko is off). It also publishes a status page.
 - **Beszel** keeps the history of CPU, memory, disk, network and GPU for the host and for every container. Its agent reads Docker through a read-only socket proxy, never the socket itself.
 
 ![Beszel: CPU and memory history for the host and per container](docs/screens/beszel.png)

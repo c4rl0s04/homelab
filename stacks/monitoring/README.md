@@ -34,15 +34,17 @@ Check services by container name on the `proxy` network, not by `*.casa.home` (t
 | Backrest | `http://backrest:9898` |
 | AdGuard | `http://adguardhome:3000` |
 | npm | `http://npm:81` |
+| AdGuard DNS (*.casa.home) | DNS monitor: `A` record for `jellyfin.casa.home` against the host LAN address, port 53 (checks the wildcard rewrite) |
 | Prowlarr | `http://prowlarr:9696/ping` |
 | Bazarr | `http://bazarr:6767` |
 | PairDrop | `http://pairdrop:3000` |
 | Stirling-PDF | `http://stirling-pdf:8080` |
 | Neko | `http://neko:8080` |
 | Beszel | `http://beszel:8090/api/health` |
+| Cobalt | `http://cobalt-api:9000` |
 | Homepage (portal) | `http://homepage:3000`, with header `Host: portal.casa.home` (Homepage rejects host names outside `HOMEPAGE_ALLOWED_HOSTS`) |
 
-The Neko monitor is paused while Neko is off (see `stacks/tools/README.md`). Monitors live in Kuma's database, not in Git: add one here and in Kuma when a service is added.
+The Neko monitor is paused while Neko is off (see `stacks/tools/README.md`) and left off the status page. Monitors live in Kuma's database, not in Git: add one here and in Kuma when a service is added.
 
 One DNS monitor resolves `jellyfin.casa.home` against the host's LAN IP to cover AdGuard itself. It goes through the Windows host network, so it fails while ProtonVPN is connected on the host (which blocks DNS to other servers); LAN devices are not affected. Expect it to recover on the mini PC.
 
@@ -74,7 +76,7 @@ proxy_set_header Remote-Email $tinyauth_email;
 
 ## Status page
 
-Status page `homelab` (slug) lists every monitor; the portal's Uptime Kuma widget reads it (`/status/homelab`). Add new monitors to it, or the widget will not count them.
+Status page `homelab` (slug) lists every active monitor (paused ones are left off, so the widget does not count them as down); the portal's Uptime Kuma widget reads it (`/status/homelab`). Add new monitors to it, or the widget will not count them.
 
 ## Data and backup
 

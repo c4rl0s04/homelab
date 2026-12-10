@@ -42,7 +42,7 @@ Compose files are only part of the homelab. This state is kept in each app's dat
 1. The service in its stack's `compose.yaml`: pinned image, log cap, port on `127.0.0.1`, joined to `proxy`, data under `${DATA_ROOT}/<app>`.
 2. An npm proxy host `<app>.casa.home` → `<container>:<port>`, with the Tinyauth block unless it keeps its own login. Turn the app's own login off when it is behind Tinyauth. DNS needs nothing: the wildcard rewrite covers new names.
 3. A row in the name table in `stacks/infra/README.md`.
-4. An Uptime Kuma monitor by container name, added to the `homelab` status page.
+4. An Uptime Kuma monitor by container name, added to the `homelab` status page and to the monitor table in `stacks/monitoring/README.md`.
 5. A portal card in `stacks/portal/compose.yaml` and its `INFO` entry in `custom-js`.
 6. The architecture map and its PNGs (see Documentation), and the root README if it is user-visible.
 7. Backups need nothing if its data is under `DATA_ROOT`; exclude log or cache folders that change constantly.
