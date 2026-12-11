@@ -24,7 +24,7 @@
 
 - [ ] 4.1 Owner: in Dockhand, add the Git stack `finance` from `stacks/finance/compose.yaml` with `DATA_ROOT`, `TZ`, `FIREFLY_APP_KEY` and a placeholder `FIREFLY_IMPORTER_TOKEN`, and deploy. Verified when `firefly` is healthy in Dockhand.
 - [ ] 4.2 Owner: create the npm proxy hosts `firefly.casa.home` → `firefly:8080` (Tinyauth block plus the two `Remote-Email` lines) and `firefly-importer.casa.home` → `firefly-importer:8080` (Tinyauth block). Verified when `firefly.casa.home` opens logged in after the Tinyauth login.
-- [ ] 4.3 Owner: in Firefly, set up the first asset account and currency (EUR), then create a personal access token (Profile → OAuth → Personal access tokens). Verified when the token is shown once.
+- [ ] 4.3 Owner: in Firefly, set up the first asset account and currency (EUR), run `docker exec firefly php artisan passport:client --personal --provider=users -n` once, then create a personal access token (Profile → OAuth → Personal access tokens). Verified when the token is shown once.
 - [ ] 4.4 Owner: set `FIREFLY_IMPORTER_TOKEN` to that token and `COMPOSE_PROFILES=importer` in Dockhand, and deploy. Verified when the importer's start page shows it is connected to Firefly.
 - [ ] 4.5 Owner: import one month of the bank's CSV export with the importer and save its configuration file to `${DATA_ROOT}/firefly/importer`. Then remove `COMPOSE_PROFILES` and stop the importer. Verified when the transactions appear, a second import of the same file adds none, and only `firefly` keeps running.
 - [ ] 4.6 Owner: add an Uptime Kuma monitor for `firefly` and put it on the `homelab` status page. Verified when the monitor is up.
