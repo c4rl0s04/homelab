@@ -202,6 +202,8 @@ backups/   # BACKUP_ROOT, on a different disk
 
 ## Running it
 
+The full walkthrough for an empty machine, including the first-start setup inside each app, is [`docs/INSTALL.md`](docs/INSTALL.md). In short:
+
 1. Install Docker and create the shared network once, with a fixed address range: `docker network create --subnet 172.21.0.0/16 proxy` (qBittorrent and Beszel trust that range; see below).
 2. Copy `hosts/example.env` to `hosts/<host>.env` and set the paths.
 3. Start Dockhand by hand from `stacks/dockhand` (see its README), then register each stack in it as a Git stack (`stacks/<name>/compose.yaml`) with its variables.
