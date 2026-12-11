@@ -16,7 +16,7 @@
 - [x] 3.1 Add `firefly.casa.home` and `firefly-importer.casa.home` to the name table in `stacks/infra/README.md` (Tinyauth; Firefly trusts `Remote-Email`). Verified by review.
 - [x] 3.2 Add the Firefly monitor to the monitor table in `stacks/monitoring/README.md`. Verified by review.
 - [x] 3.3 Add a portal card and its `INFO` entry in `stacks/portal/compose.yaml`. Verified by `bash scripts/check.sh`.
-- [ ] 3.4 Add the `finance` stack to `docs/architecture.html` and re-render both PNGs (1640x1250, scale 2, light and dark). Verified by viewing the PNGs.
+- [x] 3.4 Add the `finance` stack to `docs/architecture.html` and re-render both PNGs (1640x1250, scale 2, light and dark). Verified by viewing the PNGs.
 - [x] 3.5 Add Firefly to `docs/map/index.html` (node in a `finance` zone; the "open an app" journey still works) and keep the README Mermaid flows in step. Verified in the browser at desktop and phone widths.
 - [x] 3.6 Add the `finance` section to the root `README.md` (stacks, services, stack count) and its first-start steps to `docs/INSTALL.md` (first login, token, redeploy, first CSV import). Verified by review.
 
@@ -32,7 +32,7 @@
 
 ## 5. Final check
 
-- [ ] 5.1 Run `bash scripts/check.sh`; it passes.
+- [x] 5.1 Run `bash scripts/check.sh`; it passes.
 
 ## Workflow follow-up
 
