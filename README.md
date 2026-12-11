@@ -190,11 +190,11 @@ docs/
   *.png               # diagram and screenshots used in this README
 ```
 
-On the host, the repository, data and media share one folder. Backups go to another disk:
+On the host, the repository is a normal checkout among other projects; Dockhand clones it from GitHub on its own, so the checkout can live anywhere. Data and media sit together in one folder, and backups go to another disk:
 
 ```text
+projects/homelab/   # this repository (any folder works)
 homelab/
-  repo/    # this repository
   data/    # DATA_ROOT: app databases and settings, Dockhand's encrypted secrets
   media/   # MEDIA_ROOT: downloads and films
 backups/   # BACKUP_ROOT, on a different disk
@@ -212,7 +212,7 @@ Each stack README lists its own variables and first-start steps.
 ## Moving to a new host
 
 1. Stop every stack on the old host.
-2. Copy the homelab folder, or clone this repository and restore `data/` from backup. The backup includes Dockhand's database and its secret key.
+2. Clone this repository anywhere, then copy the `data/` folder or restore it from backup. The backup includes Dockhand's database and its secret key.
 3. Create `hosts/<host>.env`, start Dockhand, update `DATA_ROOT` / `MEDIA_ROOT` / `BACKUP_ROOT` on each stack, and deploy `infra` first.
 4. Point the router's DNS and the AdGuard rewrite at the new host, and verify every stack before retiring the old one.
 
