@@ -15,7 +15,7 @@ Each step says what to do; the stack READMEs keep the detail (variables, data, w
 | A paid ProtonVPN plan with port forwarding | `media` downloads only through ProtonVPN | Leave `media` out, or adapt Gluetun to another provider |
 | An NVIDIA GPU | Beszel's agent uses the NVIDIA image | Remove `beszel-agent`, or use the plain `henrygd/beszel-agent` image without the GPU reservation |
 
-**The names are fixed to `casa.home`.** They appear in `infra` (Tinyauth), `monitoring` (Beszel), `tools` (Cobalt), `trek` and about twenty links in `portal`. Using another domain means changing those files and the AdGuard rewrite. Keep two labels before the last one (`casa.home`, not `home`): the shared login cookie needs a parent domain.
+**The names are fixed to `casa.home`.** They appear in `infra` (Tinyauth), `monitoring` (Beszel), `tools` (Cobalt), `finance` (Firefly), `trek` and about twenty links in `portal`. Using another domain means changing those files and the AdGuard rewrite. Keep two labels before the last one (`casa.home`, not `home`): the shared login cookie needs a parent domain.
 
 ## 1. Host
 
@@ -98,11 +98,12 @@ Deploy with the variables in `stacks/media/README.md`. `QBIT_API_KEY` does not e
    - pick languages and subtitle providers;
    - set authentication to none (it is behind Tinyauth).
 
-## 6. `portal`, `tools`, `trek`
+## 6. `portal`, `tools`, `trek`, `finance`
 
 - **portal:** collect the five API keys listed in `stacks/portal/README.md` from Jellyfin, Jellyseerr, Radarr, Prowlarr and Bazarr, store them as secrets and deploy. qBittorrent, AdGuard and Kuma widgets need no key.
 - **tools:** before deploying, prepare the OCR languages folder for Stirling-PDF as `stacks/tools/README.md` explains. Neko stays off unless you set `COMPOSE_PROFILES=neko`.
 - **trek:** generate `TREK_ENCRYPTION_KEY` with `openssl rand -hex 32`, deploy, and log in with the admin password printed once in `docker logs trek` (see `stacks/trek/README.md`).
+- **finance:** generate `FIREFLY_APP_KEY` (exactly 32 characters, `openssl rand -hex 16`) and set `FIREFLY_IMPORTER_TOKEN` to any value, then deploy. Create the two proxy hosts, `firefly.casa.home` with the `Remote-Email` lines. Open `firefly.casa.home` after the Tinyauth login, set EUR and the first account, run `docker exec firefly php artisan passport:client --personal --provider=users -n` once, create a personal access token for the importer, store it in `FIREFLY_IMPORTER_TOKEN` and follow "Importing a CSV" in `stacks/finance/README.md` for the first import.
 
 ## 7. Check it works
 

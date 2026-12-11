@@ -12,7 +12,7 @@ On the Windows host, run it from Git Bash: in PowerShell, `bash` can resolve to 
 
 ## Current state
 
-- `stacks/dockhand` (the manager, started by hand) deploys every other stack as a Git stack: `infra` (AdGuard, Nginx Proxy Manager, Tinyauth, Backrest), `media`, `trek`, `monitoring` (Uptime Kuma, Beszel), `portal` (Homepage) and `tools` (PairDrop, Stirling-PDF, Neko, Cobalt). See each stack's checklist before relying on Dockhand behaviour.
+- `stacks/dockhand` (the manager, started by hand) deploys every other stack as a Git stack: `infra` (AdGuard, Nginx Proxy Manager, Tinyauth, Backrest), `media`, `trek`, `monitoring` (Uptime Kuma, Beszel), `portal` (Homepage), `tools` (PairDrop, Stirling-PDF, Neko, Cobalt) and `finance` (Firefly III and its CSV importer). See each stack's checklist before relying on Dockhand behaviour.
 - Applying changes: push, then sync the stack in Dockhand. New or changed stack variables only reach containers on deploy. `portal` needs Desmontar + Desplegar for config changes (see its README).
 - Names are `<app>.casa.home`; most web UIs sit behind Tinyauth (one login) with their own login off and their port on `127.0.0.1`. See the name table in `stacks/infra/README.md` before adding or exposing a web UI.
 - Planned work and its prerequisites: the roadmap in `README.md`.
@@ -28,13 +28,14 @@ Compose files are only part of the homelab. This state is kept in each app's dat
 
 | State | Lives in | Documented in |
 | --- | --- | --- |
-| Proxy hosts and their Advanced (Tinyauth) blocks | Nginx Proxy Manager database | Name table and Tinyauth block in `stacks/infra/README.md`; the Beszel extra lines in `stacks/monitoring/README.md` |
+| Proxy hosts and their Advanced (Tinyauth) blocks | Nginx Proxy Manager database | Name table and Tinyauth block in `stacks/infra/README.md`; the `Remote-Email` extra lines in `stacks/monitoring/README.md` (Beszel) and `stacks/finance/README.md` (Firefly) |
 | The `*.home` DNS rewrite and the upstream resolver | AdGuard config | `stacks/infra/README.md` |
 | Tinyauth users | `${DATA_ROOT}/tinyauth/users.txt` | `stacks/infra/README.md` |
 | Backup repository, plan, excludes and schedule | Backrest config | `stacks/infra/README.md` |
 | Stack variables and secrets | Dockhand database (encrypted) | Each stack's variable table |
 | Monitors and the `homelab` status page | Uptime Kuma database | `stacks/monitoring/README.md` |
 | Links between the media apps (download client, indexers, paths) | Each app's database | `stacks/media/README.md` |
+| Firefly user, accounts, rules and API tokens; CSV import configurations | Firefly's database; `${DATA_ROOT}/firefly/importer` | `stacks/finance/README.md` |
 | Own logins turned off behind Tinyauth | Each app's config | `stacks/infra/README.md` checklist |
 
 ## Adding a web service
@@ -76,7 +77,7 @@ Work is sized S, M or L:
 - Secrets, host files (`hosts/*.env` except the example) and application data never enter Git.
 - Pin image versions; no `latest`.
 - Do not expose Dockhand or any admin UI to the internet.
-- Validate Compose before committing: `bash scripts/check.sh`. For one stack: `docker compose -f stacks/<name>/compose.yaml --env-file hosts/example.env config --quiet`, adding `--env-file stacks/<name>/.env.example` for stacks that have one (`media`, `trek`).
+- Validate Compose before committing: `bash scripts/check.sh`. For one stack: `docker compose -f stacks/<name>/compose.yaml --env-file hosts/example.env config --quiet`, adding `--env-file stacks/<name>/.env.example` for stacks that have one (`media`, `trek`, `finance`).
 
 ## Git
 

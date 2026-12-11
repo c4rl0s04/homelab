@@ -28,6 +28,7 @@ Open `http://dockhand.casa.home` (Tinyauth, then Dockhand's own login) (or `http
 | `monitoring` | Git stack from `stacks/monitoring/compose.yaml` |
 | `portal` | Git stack from `stacks/portal/compose.yaml` |
 | `tools` | Git stack from `stacks/tools/compose.yaml` |
+| `finance` | Git stack from `stacks/finance/compose.yaml` |
 
 The old `streaming` stack was replaced by `media` on 2026-11-12. Do not start both: their container names and ports overlap.
 
@@ -44,7 +45,7 @@ The UI is in Spanish. On a stack's row:
 | `compose.yaml` services, images, ports, volumes | Push to `main`, then **Sincronizar desde Git** (pulls and redeploys) or **Desplegar** and confirm the Git sync |
 | A stack variable or secret | Edit it on the stack, then **Desplegar**: containers only see new values when recreated |
 | Inline `configs` content only (`portal`) | **Desmontar**, then **Desplegar**: Compose does not recreate a container when only a config's content changed |
-| Turn on an optional service (a Compose profile, e.g. Neko in `tools`) | Add the stack variable `COMPOSE_PROFILES=<profile>` and deploy. Removing it and deploying again does not stop the running container: `docker rm -f <name>` |
+| Turn on an optional service (a Compose profile, e.g. Neko in `tools` or the importer in `finance`) | Add the stack variable `COMPOSE_PROFILES=<profile>` and deploy. Removing it and deploying again does not stop the running container: `docker rm -f <name>` |
 
 A Git stack whose name matches a project started by hand is refused: `docker compose down` that project first. Stacks stay in Dockhand when their containers are stopped; deploy them again to start them.
 

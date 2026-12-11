@@ -48,6 +48,8 @@ Optional: `ADGUARD_UI_PORT` (3000), `NPM_ADMIN_PORT` (81), `BACKREST_PORT` (9898
   | `pdf.casa.home` | `stirling-pdf:8080` | Tinyauth |
   | `cobalt.casa.home` | `cobalt-web:80` | Tinyauth |
   | `cobalt-api.casa.home` | `cobalt-api:9000` | API key, no Tinyauth: the cobalt page calls it from another origin (see `stacks/tools/README.md`) |
+  | `firefly.casa.home` | `firefly:8080` | Tinyauth; Firefly trusts its `Remote-Email` header (see `stacks/finance/README.md`) |
+  | `firefly-importer.casa.home` | `firefly-importer:8080` | Tinyauth (only answers while the importer is on) |
   | `beszel.casa.home` | `beszel:8090` | Tinyauth; Beszel trusts its `Remote-Email` header (see `stacks/monitoring/README.md`) |
   | `browser.casa.home` | `neko:8080` | Tinyauth (Neko's own login is off: every visitor is admin) |
   | `drop.casa.home` | `pairdrop:3000` | None: open to every device at home, guests included |

@@ -72,7 +72,7 @@ configs:
           icon: mdi-bookshelf
         Herramientas:
           style: row
-          columns: 4
+          columns: 3
           icon: mdi-toolbox-outline
         Sistema:
           style: row
@@ -146,6 +146,11 @@ configs:
               href: http://trek.casa.home
               description: Planificar viajes
               siteMonitor: http://trek:3000/api/health
+          - Firefly III:
+              icon: firefly-iii.png
+              href: http://firefly.casa.home
+              description: Gastos y cuentas
+              siteMonitor: http://firefly:8080/health
           - PairDrop:
               icon: pairdrop.png
               href: http://drop.casa.home
@@ -454,6 +459,7 @@ configs:
           "Bazarr": { what: "Descarga subtítulos para las películas de la biblioteca.", stack: "media", login: TINY, addr: "bazarr:6767" },
           "qBittorrent": { what: "Descarga los torrents que le manda Radarr.", stack: "media", login: TINY, addr: "gluetun:8080", tip: "Sale a internet solo por la VPN de ProtonVPN. Si la VPN cae, se queda sin conexión en vez de usar la de casa." },
           "TREK": { what: "Planifica viajes: días, sitios, reservas, presupuesto y maleta.", stack: "trek", login: "Cuentas propias de TREK", addr: "trek:3000", tip: "Claude también puede organizar viajes aquí a través de su conexión MCP." },
+          "Firefly III": { what: "Apunta y revisa tus gastos, cuentas y presupuestos, con informes por categoría.", stack: "finance", login: TINY, addr: "firefly:8080", tip: "Para meter el CSV del banco, enciende el importador en Dockhand (COMPOSE_PROFILES=importer) y abre firefly-importer.casa.home." },
           "PairDrop": { what: "Pasa archivos entre dispositivos de casa, como AirDrop.", stack: "tools", login: "Sin login: cualquiera en el Wi-Fi de casa", addr: "pairdrop:3000", tip: "Ábrelo en los dos dispositivos; los archivos van directos de uno a otro." },
           "Stirling-PDF": { what: "Une, divide, comprime, firma y pasa OCR a PDFs sin subirlos a ninguna web.", stack: "tools", login: TINY, addr: "stirling-pdf:8080", tip: "El OCR reconoce texto en español." },
           "Cobalt": { what: "Guarda vídeo o audio pegando un enlace de YouTube, Instagram, TikTok, Reddit y más.", stack: "tools", login: TINY, addr: "cobalt-web:80 · API cobalt-api:9000", tip: "La primera vez, pega la clave de la API en ajustes → instances; la explica stacks/tools/README.md." },
