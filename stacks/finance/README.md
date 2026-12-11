@@ -46,8 +46,14 @@ Firefly runs in remote user mode (`AUTHENTICATION_GUARD=remote_user_guard`): it 
 ## First start
 
 1. Open `firefly.casa.home` and sign in to Tinyauth: Firefly opens logged in. Follow its first-run screens: currency **EUR**, language **Español**, and your main bank account as the first asset account.
-2. Create the importer's token: **Opciones → Perfil → OAuth → Tokens de acceso personal → Crear nuevo token**, name `importer`. Copy it now: Firefly shows it once.
-3. In Dockhand, set `FIREFLY_IMPORTER_TOKEN` to it (secret) and keep it there for every later import.
+2. Create Firefly's personal access client once, or token creation fails with "Personal access client not found":
+
+   ```sh
+   docker exec firefly php artisan passport:client --personal --provider=users -n
+   ```
+
+3. Create the importer's token: **Opciones → Perfil → OAuth → Tokens de acceso personal → Crear nuevo token**, name `importer`. Copy it now: Firefly shows it once.
+4. In Dockhand, set `FIREFLY_IMPORTER_TOKEN` to it (secret) and keep it there for every later import.
 
 ## Importing a CSV
 

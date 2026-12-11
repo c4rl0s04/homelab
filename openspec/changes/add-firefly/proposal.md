@@ -39,4 +39,4 @@ None.
 - State outside Git: stack variables in Dockhand (a generated app key, the importer's access token and `COMPOSE_PROFILES` while importing), two npm proxy hosts with the Tinyauth block plus the `Remote-Email` lines, an Uptime Kuma monitor, the Firefly user created on first login, and its accounts, categories and rules (in Firefly's database).
 - Docs: `stacks/infra/README.md` name table, `stacks/monitoring/README.md` monitor table, `stacks/portal/compose.yaml` card and `INFO` entry, `docs/architecture.html` and its PNGs, `docs/map/index.html`, root `README.md`, `docs/INSTALL.md`, `AGENTS.md` (stack list and state outside Git), `stacks/dockhand/README.md` if it lists the stacks.
 - Backups: nothing to add; the SQLite file and uploads live under `DATA_ROOT`.
-- Memory: about 150–250 MB for Firefly day to day; the importer adds about 100 MB only while it is on.
+- Memory: about 85 MB for Firefly at idle; the importer adds about 75 MB only while it is on (measured).

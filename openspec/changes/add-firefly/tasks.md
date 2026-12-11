@@ -2,8 +2,8 @@
 
 ## 1. Check Firefly behind the proxy before writing the stack
 
-- [ ] 1.1 Run the pinned images (`fireflyiii/core:version-6.7.17`, `fireflyiii/data-importer:version-2.3.12`) as a throwaway Compose project with SQLite in a scratch folder and `AUTHENTICATION_GUARD=remote_user_guard`, `AUTHENTICATION_GUARD_HEADER=HTTP_REMOTE_EMAIL`. Verified: a request with a `Remote-Email` header opens Firefly logged in; an API call with that header but no token is refused; an API call with a personal access token returns `/api/v1/about`; the importer reaches Firefly with the token and imports a sample CSV. Remove the project and its folder afterwards.
-- [ ] 1.2 Record the measured memory of Firefly and the importer at idle in design.md. Verified by `docker stats` during 1.1.
+- [x] 1.1 Run the pinned images (`fireflyiii/core:version-6.7.17`, `fireflyiii/data-importer:version-2.3.12`) as a throwaway Compose project with SQLite in a scratch folder and `AUTHENTICATION_GUARD=remote_user_guard`, `AUTHENTICATION_GUARD_HEADER=HTTP_REMOTE_EMAIL`. Verified: a request with a `Remote-Email` header opens Firefly logged in; an API call with that header but no token is refused; an API call with a personal access token returns `/api/v1/about`; the importer reaches Firefly with the token and imports a sample CSV. Remove the project and its folder afterwards.
+- [x] 1.2 Record the measured memory of Firefly and the importer at idle in design.md. Verified by `docker stats` during 1.1.
 
 ## 2. Add the stack
 

@@ -103,7 +103,7 @@ Deploy with the variables in `stacks/media/README.md`. `QBIT_API_KEY` does not e
 - **portal:** collect the five API keys listed in `stacks/portal/README.md` from Jellyfin, Jellyseerr, Radarr, Prowlarr and Bazarr, store them as secrets and deploy. qBittorrent, AdGuard and Kuma widgets need no key.
 - **tools:** before deploying, prepare the OCR languages folder for Stirling-PDF as `stacks/tools/README.md` explains. Neko stays off unless you set `COMPOSE_PROFILES=neko`.
 - **trek:** generate `TREK_ENCRYPTION_KEY` with `openssl rand -hex 32`, deploy, and log in with the admin password printed once in `docker logs trek` (see `stacks/trek/README.md`).
-- **finance:** generate `FIREFLY_APP_KEY` (exactly 32 characters, `openssl rand -hex 16`) and set `FIREFLY_IMPORTER_TOKEN` to any value, then deploy. Create the two proxy hosts, `firefly.casa.home` with the `Remote-Email` lines. Open `firefly.casa.home` after the Tinyauth login, set EUR and the first account, create a personal access token for the importer, store it in `FIREFLY_IMPORTER_TOKEN` and follow "Importing a CSV" in `stacks/finance/README.md` for the first import.
+- **finance:** generate `FIREFLY_APP_KEY` (exactly 32 characters, `openssl rand -hex 16`) and set `FIREFLY_IMPORTER_TOKEN` to any value, then deploy. Create the two proxy hosts, `firefly.casa.home` with the `Remote-Email` lines. Open `firefly.casa.home` after the Tinyauth login, set EUR and the first account, run `docker exec firefly php artisan passport:client --personal --provider=users -n` once, create a personal access token for the importer, store it in `FIREFLY_IMPORTER_TOKEN` and follow "Importing a CSV" in `stacks/finance/README.md` for the first import.
 
 ## 7. Check it works
 

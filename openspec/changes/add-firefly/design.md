@@ -64,7 +64,8 @@ Firefly's daily cron only creates recurring transactions and renews automatic bu
 - [Remote user header trusted from the whole `proxy` network] → Same trust model as the other login-less apps; documented; revisit if untrusted containers join `proxy`.
 - [A Firefly upgrade changes the database schema] → Pinned version; the image migrates on start; upgrade only after a Backrest snapshot.
 - [Bank CSV formats change] → The importer's per-bank configuration file is kept under `${DATA_ROOT}/firefly/importer` and reused.
-- [Memory on the current host] → About 150–250 MB day to day, plus about 100 MB while the importer is on.
+- [Memory on the current host] → Measured at idle in the throwaway test: Firefly about 85 MB, the importer about 75 MB while it is on.
+- [Token creation fails on a fresh install] → The image creates the OAuth keys but not the personal access client. The README's first-start steps run `php artisan passport:client --personal --provider=users -n` once; found in the throwaway test.
 
 ## Migration Plan
 
