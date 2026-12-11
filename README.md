@@ -9,12 +9,14 @@
   <img alt="Host" src="https://img.shields.io/badge/host-Windows_today,_Linux_next-64748b">
 </p>
 
-A personal homelab built as **independent Docker Compose stacks, versioned in Git and deployed by [Dockhand](https://github.com/Finsys/dockhand)**. Every app is reached by a friendly name (`jellyfin.casa.home`) from any device at home, behind one shared login. The whole setup is designed to move from today's Windows PC to an always-on mini PC by copying one folder.
+A personal homelab built as **independent Docker Compose stacks, versioned in Git and deployed by [Dockhand](https://github.com/Finsys/dockhand)**. Every app is reached by a friendly name (`jellyfin.casa.home`) from any device at home, behind one shared login. The whole setup is designed to move from today's Windows PC to an always-on mini PC by copying its data folder.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
   <img alt="Architecture: devices ask AdGuard for a name, Nginx Proxy Manager forwards the request, Tinyauth checks the login, and the request reaches an app in one of the stacks. Dockhand pulls the stacks from GitHub and deploys them; Backrest backs up app data to a second disk." src="docs/architecture.png">
 </picture>
+
+<p align="center"><a href="https://c4rl0s04.github.io/homelab/map/"><b>Open the interactive map</b></a>: follow a request, a film, a deploy and a backup step by step through the layers.</p>
 
 ## Highlights
 
@@ -67,12 +69,78 @@ A personal homelab built as **independent Docker Compose stacks, versioned in Gi
 
 ## What happens when you open an app
 
+```mermaid
+sequenceDiagram
+    autonumber
+    participant P as Phone
+    participant D as AdGuard (DNS)
+    participant N as Nginx Proxy Manager
+    participant T as Tinyauth
+    participant A as Radarr
+    P->>D: Where is radarr.casa.home?
+    D-->>P: The server's LAN address (wildcard *.home)
+    P->>N: GET radarr.casa.home on port 80
+    N->>T: auth_request: does this browser have a session?
+    alt No session yet
+        T-->>N: 401 and the login address
+        N-->>P: Redirect to auth.casa.home, log in once
+    else Valid session
+        T-->>N: 200
+        N->>A: Forward to radarr:7878 on the proxy network
+        A-->>P: The page (Radarr's own login is off)
+    end
+```
+
 1. A phone asks the home DNS (**AdGuard**) for `radarr.casa.home`. A wildcard rule answers with the server's LAN address.
 2. The browser connects to **Nginx Proxy Manager** on port 80. It maps the name to a container on the shared Docker network `proxy`.
 3. Before forwarding, Nginx asks **Tinyauth** whether the browser has a valid session (`auth_request`). If not, it redirects to `auth.casa.home` and comes back after the login. The session cookie covers all of `casa.home`, so you log in once.
 4. The request reaches **Radarr**, whose own login is off. Its port listens only on `127.0.0.1`, so the only way in from the network is through steps 2 and 3.
 
 Jellyfin, Jellyseerr and TREK keep their own accounts, because TV apps and other people use them. PairDrop is open to every device at home.
+
+### And when someone asks for a film
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as You
+    participant S as Jellyseerr
+    participant R as Radarr
+    participant P as Prowlarr
+    participant B as Byparr
+    participant Q as qBittorrent in Gluetun
+    participant V as ProtonVPN
+    participant J as Jellyfin
+    U->>S: Request a film
+    S->>R: Add it to /data/media/movies
+    R->>P: Search the indexers
+    P->>B: Solve a Cloudflare challenge (some indexers)
+    P-->>R: Results
+    R->>Q: Send the best torrent (category movies)
+    Q->>V: Download, only through the WireGuard tunnel
+    Q-->>R: Finished in /downloads/movies
+    R->>R: Rename it and move it into the library
+    J->>J: Library scan finds it
+    U->>J: Play it on the TV
+```
+
+### And when the homelab changes
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as Owner
+    participant G as GitHub
+    participant D as Dockhand
+    participant C as Containers
+    participant B as Backrest
+    O->>G: Push a change to a stack compose.yaml
+    O->>D: Press sync on that stack
+    D->>G: Clone with a read-only token
+    D->>C: docker compose up, with the stack's variables and secrets
+    C->>C: Data stays in DATA_ROOT, outside Git
+    B->>B: Every 24 h: encrypted snapshot of DATA_ROOT on another disk
+```
 
 
 ## A tour of the stacks
