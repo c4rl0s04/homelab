@@ -1,10 +1,10 @@
 <h1 align="center">homelab</h1>
 
 <p align="center">
-  <img alt="7 stacks" src="https://img.shields.io/badge/Docker_Compose-7_stacks-2496ED?logo=docker&logoColor=white">
-  <img alt="25 containers" src="https://img.shields.io/badge/containers-25-0db7ed">
+  <img alt="8 stacks" src="https://img.shields.io/badge/Docker_Compose-8_stacks-2496ED?logo=docker&logoColor=white">
+  <img alt="27 containers" src="https://img.shields.io/badge/containers-27-0db7ed">
   <img alt="Deployed by Dockhand" src="https://img.shields.io/badge/deployed_by-Dockhand-0f766e">
-  <img alt="18 monitors" src="https://img.shields.io/badge/Uptime_Kuma-18_monitors-5cdd8b">
+  <img alt="19 monitors" src="https://img.shields.io/badge/Uptime_Kuma-19_monitors-5cdd8b">
   <img alt="Nightly backups" src="https://img.shields.io/badge/backups-nightly,_encrypted-6366f1">
   <img alt="Host" src="https://img.shields.io/badge/host-Windows_today,_Linux_next-64748b">
 </p>
@@ -25,7 +25,7 @@ A personal homelab built as **independent Docker Compose stacks, versioned in Gi
 - **One login for everything.** Tinyauth sits in front of the admin UIs. Their own logins are switched off and their ports listen only on `127.0.0.1`, so nobody on the network can go around it.
 - **Downloads only through the VPN.** qBittorrent has no network of its own: it shares Gluetun's, and Gluetun only lets traffic out through the ProtonVPN WireGuard tunnel. A sidecar keeps the forwarded port in sync.
 - **Watched and backed up.**
-  - Uptime Kuma checks 17 services every minute (18 monitors; Neko's is paused while it is off).
+  - Uptime Kuma checks 18 services every minute (19 monitors; Neko's is paused while it is off).
   - Beszel keeps CPU, memory and GPU history for the host and each container.
   - Backrest makes encrypted, deduplicated backups of all app data every night to a second disk.
 - **Portable by design.** Compose files hold no host paths: every path comes from a variable (`DATA_ROOT`, `MEDIA_ROOT`, `BACKUP_ROOT`).
@@ -197,7 +197,7 @@ A small pipeline where each app does one job:
 
 ### `monitoring`: is it up, and what is it using
 
-- **Uptime Kuma** checks 17 services every minute by container name (Neko's monitor is paused while Neko is off). It also publishes a status page.
+- **Uptime Kuma** checks 18 services every minute by container name (Neko's monitor is paused while Neko is off). It also publishes a status page.
 - **Beszel** keeps the history of CPU, memory, disk, network and GPU for the host and for every container. Its agent reads Docker through a read-only socket proxy, never the socket itself.
 
 ![Beszel: CPU and memory history for the host and per container](docs/screens/beszel.png)
@@ -231,6 +231,10 @@ A small pipeline where each app does one job:
 ### `trek`: travel planning
 
 [TREK](https://github.com/liketrek/TREK) plans trips: days, places on a map, bookings, budget and packing lists, shared with other travellers. It keeps its own accounts because other people use it too, and it exposes an MCP endpoint so trips can also be planned from an assistant.
+
+### `finance`: personal spending
+
+[Firefly III](https://www.firefly-iii.org/) keeps accounts, transactions, categories, budgets and reports. Data goes in by hand or from the bank's CSV export, through Firefly's **Data Importer**, which stays switched off (a Compose profile) except while importing. Firefly logs you in from Tinyauth's identity header, so there is no second password, and it stores everything in one SQLite file under `DATA_ROOT`. Its REST API, read with a token on the internal network, is the money source for a future personal dashboard.
 
 ## Design decisions
 
@@ -306,6 +310,7 @@ Where things live is a choice per host. Compose files only use `DATA_ROOT`, `MED
 | Local AI: Ollama with offline Wikipedia (Kiwix) | GPU passthrough already verified on this host; needs more Docker memory |
 | [Soulbeet](https://github.com/terry90/soulbeet) music downloader (Soulseek through slskd, tagged by beets) | A music library and player (Jellyfin music or Navidrome); slskd behind the VPN like qBittorrent |
 | Immich (photos) | Photo storage and an offsite backup |
+| Automatic bank sync for Firefly III (Enable Banking) | HTTPS (Tailscale certificates) |
 | Home Assistant (WiZ lights, HomePod) | The mini PC (host networking) |
 
 ## Conventions

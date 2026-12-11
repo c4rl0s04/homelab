@@ -1,0 +1,77 @@
+name: finance
+
+# Docker keeps container logs forever by default; cap each container at 3 x 10 MB.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  # Personal finance manager: accounts, transactions, budgets and reports, with a REST API.
+  firefly:
+    image: fireflyiii/core:version-6.7.17
+    container_name: firefly
+    logging: *logging
+    restart: unless-stopped
+    stop_signal: SIGINT # upstream: lets the web server finish requests before stopping
+    ports:
+      # Loopback only; other devices use firefly.casa.home through Nginx Proxy Manager.
+      - "127.0.0.1:${FIREFLY_PORT:-3011}:8080"
+    volumes:
+      # One SQLite file and the uploaded attachments: the whole state, copied by Backrest.
+      - ${DATA_ROOT:?Set DATA_ROOT}/firefly/database:/var/www/html/storage/database
+      - ${DATA_ROOT:?Set DATA_ROOT}/firefly/upload:/var/www/html/storage/upload
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      # Encrypts stored data: never change it once Firefly has data.
+      APP_KEY: ${FIREFLY_APP_KEY:?Set FIREFLY_APP_KEY}
+      APP_URL: http://firefly.casa.home
+      TZ: ${TZ:-Etc/UTC}
+      DEFAULT_LANGUAGE: es_ES
+      DEFAULT_LOCALE: equal
+      DB_CONNECTION: sqlite
+      # Only npm, on the fixed proxy range, may set the forwarded headers.
+      TRUSTED_PROXIES: 172.21.0.0/16
+      # Login comes from Tinyauth: npm passes its Remote-Email header (always overwritten, see the README).
+      # The API ignores it and still needs a personal access token.
+      AUTHENTICATION_GUARD: remote_user_guard
+      AUTHENTICATION_GUARD_HEADER: HTTP_REMOTE_EMAIL
+      MAIL_MAILER: log # no email: login is delegated, and there are no notifications
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s # first start creates the database
+    networks:
+      - proxy # firefly.casa.home; other services read the API at http://firefly:8080/api/v1/
+
+  # Imports bank CSV exports into Firefly through its API. Firefly III has no CSV import of its own.
+  firefly-importer:
+    image: fireflyiii/data-importer:version-2.3.12
+    container_name: firefly-importer
+    # Off by default: used only while importing. Turn it on with the stack variable
+    # COMPOSE_PROFILES=importer in Dockhand, and off again afterwards (see the README).
+    profiles: ["importer"]
+    logging: *logging
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FIREFLY_IMPORTER_PORT:-3012}:8080"
+    environment:
+      FIREFLY_III_URL: http://firefly:8080 # internal: never through npm and Tinyauth
+      VANITY_URL: http://firefly.casa.home # links shown to the user
+      # Personal access token created in Firefly (Profile → OAuth). Any value works until then.
+      FIREFLY_III_ACCESS_TOKEN: ${FIREFLY_IMPORTER_TOKEN:?Set FIREFLY_IMPORTER_TOKEN}
+      TRUSTED_PROXIES: 172.21.0.0/16
+      TZ: ${TZ:-Etc/UTC}
+    depends_on:
+      - firefly
+    networks:
+      - proxy # firefly-importer.casa.home
+
+networks:
+  proxy:
+    name: proxy
+    external: true

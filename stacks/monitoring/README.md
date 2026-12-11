@@ -42,6 +42,7 @@ Check services by container name on the `proxy` network, not by `*.casa.home` (t
 | Neko | `http://neko:8080` |
 | Beszel | `http://beszel:8090/api/health` |
 | Cobalt | `http://cobalt-api:9000` |
+| Firefly III | `http://firefly:8080/health` |
 | Homepage (portal) | `http://homepage:3000`, with header `Host: portal.casa.home` (Homepage rejects host names outside `HOMEPAGE_ALLOWED_HOSTS`) |
 
 The Neko monitor is paused while Neko is off (see `stacks/tools/README.md`) and left off the status page. Monitors live in Kuma's database, not in Git: add one here and in Kuma when a service is added.

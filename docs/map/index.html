@@ -30,6 +30,7 @@
   --portal: #7fb8d9;
   --tools: #c49be8;
   --trek: #e0b070;
+  --finance: #7fd0c4;
   --core: #a8a8ae;
   --disk: #84848b;
   --planned: #5c5c63;
@@ -177,12 +178,12 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
 <main class="wrap">
   <header class="intro">
     <h1>How the homelab works</h1>
-    <p>Seven Docker Compose stacks on one host, deployed from Git by Dockhand. Pick a journey and play it to watch which layer handles each step.</p>
+    <p>Eight Docker Compose stacks on one host, deployed from Git by Dockhand. Pick a journey and play it to watch which layer handles each step.</p>
   </header>
 
   <section class="figure" aria-label="Architecture map">
     <div class="diagram" tabindex="0" aria-label="Map; scrolls sideways on small screens">
-      <svg id="svg" viewBox="0 0 1000 700" role="img" aria-labelledby="svg-title"><title id="svg-title">The home network and the host with the stacks dockhand, infra, media, monitoring, portal, tools and trek, the data folders, and planned services</title></svg>
+      <svg id="svg" viewBox="0 0 1000 760" role="img" aria-labelledby="svg-title"><title id="svg-title">The home network and the host with the stacks dockhand, infra, media, monitoring, portal, tools, trek and finance, the data folders, and planned services</title></svg>
     </div>
     <p class="scroll-hint">Swipe the map sideways to see all of it.</p>
 
@@ -241,8 +242,8 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
 
   const zones = [
     { x: 10, y: 10, w: 980, h: 90, label: "INTERNET" },
-    { x: 10, y: 115, w: 165, h: 575, label: "HOME NETWORK" },
-    { x: 190, y: 115, w: 800, h: 575, label: "HOST · DOCKER" },
+    { x: 10, y: 115, w: 165, h: 635, label: "HOME NETWORK" },
+    { x: 190, y: 115, w: 800, h: 635, label: "HOST · DOCKER" },
   ];
   const boxes = [
     { x: 205, y: 140, w: 325, h: 190, label: "infra", color: "--infra" },
@@ -253,7 +254,8 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
     { x: 770, y: 345, w: 205, h: 95, label: "trek", color: "--trek" },
     { x: 205, y: 455, w: 550, h: 105, label: "tools", color: "--tools" },
     { x: 205, y: 575, w: 550, h: 105, label: "folders on disk", color: "--disk" },
-    { x: 770, y: 455, w: 205, h: 225, label: "planned", color: "--planned" },
+    { x: 770, y: 455, w: 205, h: 95, label: "finance", color: "--finance" },
+    { x: 770, y: 565, w: 205, h: 170, label: "planned", color: "--planned" },
   ];
   const nodes = {
     github:     { x: 140, y: 55, t: "GitHub", s: "this repository" },
@@ -272,23 +274,24 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
     qbit:       { x: 690, y: 285, t: "qBittorrent", s: "inside Gluetun", w: 140 },
     byparr:     { x: 890, y: 285, t: "Byparr", s: "Cloudflare solver", w: 140 },
     dockhand:   { x: 275, y: 400, t: "Dockhand", s: "deploys stacks", w: 120 },
-    kuma:       { x: 422, y: 400, t: "Uptime Kuma", s: "18 monitors", w: 112 },
+    kuma:       { x: 422, y: 400, t: "Uptime Kuma", s: "19 monitors", w: 112 },
     beszel:     { x: 540, y: 400, t: "Beszel", s: "CPU · GPU", w: 100 },
     homepage:   { x: 685, y: 400, t: "Homepage", s: "portal", w: 120 },
     trek:       { x: 872, y: 400, t: "TREK", s: "trips · MCP", w: 120 },
     stirling:   { x: 280, y: 515, t: "Stirling-PDF", s: "PDF tools", w: 120 },
     pairdrop:   { x: 410, y: 515, t: "PairDrop", s: "share files", w: 120 },
     cobalt:     { x: 540, y: 515, t: "Cobalt", s: "video downloads", w: 120 },
+    firefly:    { x: 872, y: 510, t: "Firefly III", s: "spending · CSV import", w: 150 },
     neko:       { x: 670, y: 515, t: "Neko", s: "off by default", w: 120, cls: "off" },
     data:       { x: 300, y: 635, t: "DATA_ROOT", s: "settings · secrets", w: 150 },
     media:      { x: 480, y: 635, t: "MEDIA_ROOT", s: "downloads · films", w: 150 },
     backups:    { x: 660, y: 635, t: "BACKUP_ROOT", s: "another disk", w: 150 },
-    p_ts:       { x: 822, y: 505, t: "Tailscale", w: 92, h: 36, cls: "planned" },
-    p_vw:       { x: 923, y: 505, t: "Vaultwarden", w: 92, h: 36, cls: "planned" },
-    p_ai:       { x: 822, y: 555, t: "Ollama+Kiwix", w: 92, h: 36, cls: "planned" },
-    p_sb:       { x: 923, y: 555, t: "Soulbeet", w: 92, h: 36, cls: "planned" },
-    p_im:       { x: 822, y: 605, t: "Immich", w: 92, h: 36, cls: "planned" },
-    p_ha:       { x: 923, y: 605, t: "Home Asst.", w: 92, h: 36, cls: "planned" },
+    p_ts:       { x: 822, y: 615, t: "Tailscale", w: 92, h: 36, cls: "planned" },
+    p_vw:       { x: 923, y: 615, t: "Vaultwarden", w: 92, h: 36, cls: "planned" },
+    p_ai:       { x: 822, y: 662, t: "Ollama+Kiwix", w: 92, h: 36, cls: "planned" },
+    p_sb:       { x: 923, y: 662, t: "Soulbeet", w: 92, h: 36, cls: "planned" },
+    p_im:       { x: 822, y: 709, t: "Immich", w: 92, h: 36, cls: "planned" },
+    p_ha:       { x: 923, y: 709, t: "Home Asst.", w: 92, h: 36, cls: "planned" },
   };
 
   const flows = {
