@@ -83,7 +83,7 @@ Optional: `ADGUARD_UI_PORT` (3000), `NPM_ADMIN_PORT` (81), `BACKREST_PORT` (9898
   }
   ```
 
-- **Reverse proxy:** the Docker network `proxy` is created once per host (`docker network create proxy`; see `stacks/dockhand`). A stack attaches its web service to it and npm forwards by container name:
+- **Reverse proxy:** the Docker network `proxy` is created once per host (`docker network create --subnet 172.21.0.0/16 proxy`, a fixed range that qBittorrent and Beszel trust; see `stacks/dockhand`). A stack attaches its web service to it and npm forwards by container name:
 
   ```yaml
   services:

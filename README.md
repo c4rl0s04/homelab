@@ -202,7 +202,7 @@ backups/   # BACKUP_ROOT, on a different disk
 
 ## Running it
 
-1. Install Docker and create the shared network once: `docker network create proxy`.
+1. Install Docker and create the shared network once, with a fixed address range: `docker network create --subnet 172.21.0.0/16 proxy` (qBittorrent and Beszel trust that range; see below).
 2. Copy `hosts/example.env` to `hosts/<host>.env` and set the paths.
 3. Start Dockhand by hand from `stacks/dockhand` (see its README), then register each stack in it as a Git stack (`stacks/<name>/compose.yaml`) with its variables.
 4. Deploy `infra` first, then the rest. Point the router's DHCP DNS at the server, and add an AdGuard rewrite `*.home → <server IP>`.
@@ -211,10 +211,17 @@ Each stack README lists its own variables and first-start steps.
 
 ## Moving to a new host
 
-1. Stop every stack on the old host.
-2. Clone this repository anywhere, then copy the `data/` folder or restore it from backup. The backup includes Dockhand's database and its secret key.
-3. Create `hosts/<host>.env`, start Dockhand, update `DATA_ROOT` / `MEDIA_ROOT` / `BACKUP_ROOT` on each stack, and deploy `infra` first.
-4. Point the router's DNS and the AdGuard rewrite at the new host, and verify every stack before retiring the old one.
+Where things live is a choice per host. Compose files only use `DATA_ROOT`, `MEDIA_ROOT` and `BACKUP_ROOT`, and the apps store container paths (`/data/media/movies`, `/userdata/homelab-data`…), so moving means copying folders and changing variables, not editing settings. What does change is listed here:
+
+1. **Old host:** run a backup in Backrest, then stop every stack, Dockhand last.
+2. **New host:** install Docker, clone this repository anywhere and create the shared network with the **same address range**: `docker network create --subnet 172.21.0.0/16 proxy`. qBittorrent skips its login for that range and Beszel trusts its login header only from it; with a different range both stop working behind Tinyauth.
+3. **Data:** copy `data/` to the new `DATA_ROOT`, or restore it with Backrest (the repository password is in the owner's password manager). It includes Dockhand's database and its secret key. Copy the films to the new `MEDIA_ROOT`, keeping `downloads/` and `media/movies/` side by side in it, as Radarr expects.
+4. **Linux permissions:** files copied from Windows have no useful owner. Give them to the user the containers run as: `sudo chown -R <PUID>:<PGID> "$DATA_ROOT" "$MEDIA_ROOT"` (`1000:1000` by default; containers that run as root are not affected).
+5. **Host file:** create `hosts/<host>.env` from `hosts/example.env` with the new paths and `HOST_IP` (the new LAN address, reserved in the router). Leave `DNS_BIND_IP` unset on Linux; it only works around port 53 on Windows. Start Dockhand from `stacks/dockhand`.
+6. **Dockhand variables:** on each stack, change `DATA_ROOT`, `MEDIA_ROOT`, `BACKUP_ROOT`, `HOST_IP`, and remove `DNS_BIND_IP` on Linux. Secrets came with Dockhand's database. Deploy `infra` first, then the rest.
+7. **The host address stored outside Git:** the router's DHCP DNS server, the AdGuard rewrite `*.home → <new IP>`, and the DNS server of Uptime Kuma's DNS monitor.
+8. **Known limit:** `monitoring` runs Beszel's NVIDIA agent, which needs an NVIDIA GPU. On a host without one, remove `beszel-agent` (or switch it to the plain `henrygd/beszel-agent` image without the GPU reservation) before deploying.
+9. **Verify before retiring the old host:** every Uptime Kuma monitor is green, one Tinyauth login opens the portal and the apps, a Backrest backup completes, and qBittorrent shows the port Gluetun forwarded.
 
 ## Limitations and what is next
 

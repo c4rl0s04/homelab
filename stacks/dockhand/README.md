@@ -4,10 +4,10 @@ The stack manager: status, start/stop, statistics, logs, per-stack variables and
 
 ## Start
 
-On a new host, create the shared network once (every stack with a web UI joins it):
+On a new host, create the shared network once (every stack with a web UI joins it). Keep the address range fixed: qBittorrent and Beszel trust `172.21.0.0/16`, so a range Docker picks at random would break their login behind Tinyauth:
 
 ```bash
-docker network create proxy
+docker network create --subnet 172.21.0.0/16 proxy
 ```
 
 Then:
