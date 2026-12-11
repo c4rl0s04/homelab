@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homelab map</title>
+<meta name="description" content="Interactive map of the homelab: follow a request, a film, a deploy and a backup step by step through the layers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* One map (diagram + step list) up top, short reference sections below. Keep it to what is deployed, plus a "planned" box. */
+:root {
+  --bg: #f3f5f7; --surface: #ffffff; --ink: #18212b; --muted: #5b6878; --line: #d5dce4; --zone: #e9edf2;
+  --accent: #0f7b8a; --net: #2c86c9; --planned: #8a94a3;
+  --infra: #4f5bd5; --media: #c2416b; --monitoring: #15803d; --portal: #0369a1; --tools: #7c3aed; --trek: #c27c0e; --disk: #6b7686;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #19212a; --ink: #e6ebf0; --muted: #98a5b4; --line: #2c3743; --zone: #1d2630;
+    --accent: #3fc1cf; --net: #5fb3ee; --planned: #6f7b8a;
+    --infra: #8d96ff; --media: #f07399; --monitoring: #4ade80; --portal: #38bdf8; --tools: #b794f6; --trek: #f0a83a; --disk: #9aa6b5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #19212a; --ink: #e6ebf0; --muted: #98a5b4; --line: #2c3743; --zone: #1d2630;
+  --accent: #3fc1cf; --net: #5fb3ee; --planned: #6f7b8a;
+  --infra: #8d96ff; --media: #f07399; --monitoring: #4ade80; --portal: #38bdf8; --tools: #b794f6; --trek: #f0a83a; --disk: #9aa6b5;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font-body); padding: 32px 16px 64px; }
+.wrap { max-width: 1160px; margin: 0 auto; display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.01em; }
+h2 { font-size: 22px; font-weight: 600; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; max-width: 70ch; }
+a { color: var(--accent); }
+code { font-family: var(--font-mono); font-size: 0.88em; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header, section { display: grid; gap: 12px; }
+header p { color: var(--muted); }
+
+.map { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 960px) { .map { grid-template-columns: minmax(0, 1fr); } }
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 780px; height: auto; }
+.zone-rect { fill: var(--zone); stroke: var(--line); }
+.zone-label { font: 11px var(--font-mono); fill: var(--muted); letter-spacing: 0.04em; }
+.box-rect { fill: none; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.box-label { font: 600 12px var(--font-display); }
+.node rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; transition: stroke 200ms ease, fill 200ms ease; }
+.node .t { font: 600 13px var(--font-display); fill: var(--ink); }
+.node .s { font: 10px var(--font-mono); fill: var(--muted); }
+.node.off rect { stroke-dasharray: 4 3; }
+.node.off .t { fill: var(--muted); }
+.node.planned rect { stroke: var(--planned); stroke-dasharray: 4 3; fill: none; }
+.node.planned .t { fill: var(--planned); font-size: 12px; }
+.node.seen rect { stroke: var(--accent); }
+.node.active rect { stroke: var(--accent); stroke-width: 2.5; fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.net-line { stroke: var(--net); stroke-width: 1.5; stroke-dasharray: 2 4; fill: none; }
+.net-label { font: 10px var(--font-mono); fill: var(--net); }
+.flow-edge { stroke: var(--accent); stroke-width: 2; fill: none; opacity: 0.85; }
+.dot { fill: var(--accent); }
+.halo { fill: var(--accent); opacity: 0.25; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 14px; }
+.tabs, .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 13px/1 var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 9px 12px; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+@media (hover: hover) and (pointer: fine) { button:hover { border-color: var(--accent); } }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: 0.45; cursor: default; }
+.steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+.steps li.current { color: var(--ink); font-weight: 500; }
+.steps li.current::marker { color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 18px; height: 10px; margin-right: 6px; vertical-align: middle; border: 1.5px solid var(--line); border-radius: 3px; }
+.legend .l-off::before { border-style: dashed; }
+.legend .l-planned::before { border-color: var(--planned); border-style: dashed; }
+.legend .l-net::before { border: 0; border-top: 2px dotted var(--net); height: 0; }
+
+.layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .layers { grid-template-columns: minmax(0, 1fr); } }
+.layer { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.layer .where { font: 12px var(--font-mono); color: var(--accent); }
+.layer p { font-size: 14px; color: var(--muted); }
+footer { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">homelab · interactive map</span>
+    <h1>How the homelab works</h1>
+    <p>Seven Docker Compose stacks on one host, deployed from Git by Dockhand. Pick a journey and press Play, or step through it, to see which layer handles each part.</p>
+  </header>
+
+  <section class="map" aria-label="Architecture map">
+    <div class="diagram"><svg id="svg" viewBox="0 0 1000 700" role="img" aria-labelledby="svg-title"><title id="svg-title">The home network and the host with the stacks dockhand, infra, media, monitoring, portal, tools and trek, the data folders, and planned services</title></svg></div>
+    <div class="panel">
+      <div class="tabs" role="group" aria-label="Journey">
+        <button data-flow="open" aria-pressed="true">Open an app</button>
+        <button data-flow="film" aria-pressed="false">Request a film</button>
+        <button data-flow="deploy" aria-pressed="false">Deploy a change</button>
+        <button data-flow="backup" aria-pressed="false">Nightly backup</button>
+      </div>
+      <div class="controls">
+        <button id="play">Play</button>
+        <button id="prev">Back</button>
+        <button id="next">Next</button>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <div class="legend"><span>running</span><span class="l-off">off by default</span><span class="l-planned">planned</span><span class="l-net">shared network <code>proxy</code></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every app has three parts, kept in different places</h2>
+    <p>Keeping them apart is what makes the homelab portable: the recipe comes from Git, the secrets from Dockhand, and the data from a copy or a backup.</p>
+    <div class="layers">
+      <div class="layer"><h3>The recipe</h3><span class="where">GitHub · stacks/&lt;name&gt;/compose.yaml</span><p>Which containers run, at which pinned version, and where they keep data. No secrets and no host paths: those are variables.</p></div>
+      <div class="layer"><h3>The secrets</h3><span class="where">Dockhand, encrypted</span><p>API keys, the VPN key, encryption keys. Never in Git. Dockhand's key lives in its data folder and is part of every backup.</p></div>
+      <div class="layer"><h3>The data</h3><span class="where">DATA_ROOT · MEDIA_ROOT</span><p>Each app's settings and databases, and the films. Backrest copies <code>DATA_ROOT</code> every 24 hours to another disk; films can be downloaded again.</p></div>
+    </div>
+  </section>
+
+  <footer>Source and docs: <a href="https://github.com/c4rl0s04/homelab">github.com/c4rl0s04/homelab</a>. Planned services are listed with what they wait for in the README roadmap.</footer>
+</div>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("svg");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const zones = [
+    { x: 10, y: 10, w: 980, h: 90, label: "INTERNET" },
+    { x: 10, y: 115, w: 165, h: 575, label: "HOME NETWORK" },
+    { x: 190, y: 115, w: 800, h: 575, label: "HOST · DOCKER" },
+  ];
+  const boxes = [
+    { x: 205, y: 140, w: 325, h: 190, label: "infra", color: "--infra" },
+    { x: 545, y: 140, w: 430, h: 190, label: "media", color: "--media" },
+    { x: 205, y: 345, w: 140, h: 95, label: "dockhand", color: "--accent" },
+    { x: 360, y: 345, w: 240, h: 95, label: "monitoring", color: "--monitoring" },
+    { x: 615, y: 345, w: 140, h: 95, label: "portal", color: "--portal" },
+    { x: 770, y: 345, w: 205, h: 95, label: "trek", color: "--trek" },
+    { x: 205, y: 455, w: 550, h: 105, label: "tools", color: "--tools" },
+    { x: 205, y: 575, w: 550, h: 105, label: "folders on disk", color: "--disk" },
+    { x: 770, y: 455, w: 205, h: 225, label: "planned", color: "--planned" },
+  ];
+  const nodes = {
+    github:     { x: 140, y: 55, t: "GitHub", s: "this repository" },
+    vpn:        { x: 470, y: 55, t: "ProtonVPN", s: "WireGuard tunnel" },
+    web:        { x: 810, y: 55, t: "Indexers", s: "torrent sites", w: 130 },
+    phone:      { x: 92, y: 240, t: "Phone", s: "DNS → host", w: 130 },
+    tv:         { x: 92, y: 390, t: "TV", s: "Jellyfin app", w: 130 },
+    router:     { x: 92, y: 560, t: "Router", s: "DHCP: DNS → host", w: 130 },
+    adguard:    { x: 285, y: 200, t: "AdGuard", s: "DNS :53", w: 130 },
+    npm:        { x: 450, y: 200, t: "Nginx PM", s: ":80 · :443", w: 130 },
+    backrest:   { x: 285, y: 285, t: "Backrest", s: "restic backups", w: 130 },
+    tinyauth:   { x: 450, y: 285, t: "Tinyauth", s: "one login", w: 130 },
+    jellyfin:   { x: 610, y: 200, t: "Jellyfin", s: ":8096", w: 110 },
+    jellyseerr: { x: 735, y: 200, t: "Jellyseerr", s: "requests", w: 120 },
+    arr:        { x: 890, y: 200, t: "Radarr", s: "Prowlarr · Bazarr", w: 140 },
+    qbit:       { x: 690, y: 285, t: "qBittorrent", s: "inside Gluetun", w: 140 },
+    byparr:     { x: 890, y: 285, t: "Byparr", s: "Cloudflare solver", w: 140 },
+    dockhand:   { x: 275, y: 400, t: "Dockhand", s: "deploys stacks", w: 120 },
+    kuma:       { x: 422, y: 400, t: "Uptime Kuma", s: "18 monitors", w: 112 },
+    beszel:     { x: 540, y: 400, t: "Beszel", s: "CPU · GPU", w: 100 },
+    homepage:   { x: 685, y: 400, t: "Homepage", s: "portal", w: 120 },
+    trek:       { x: 872, y: 400, t: "TREK", s: "trips · MCP", w: 120 },
+    stirling:   { x: 280, y: 515, t: "Stirling-PDF", s: "PDF tools", w: 120 },
+    pairdrop:   { x: 410, y: 515, t: "PairDrop", s: "share files", w: 120 },
+    cobalt:     { x: 540, y: 515, t: "Cobalt", s: "video downloads", w: 120 },
+    neko:       { x: 670, y: 515, t: "Neko", s: "off by default", w: 120, cls: "off" },
+    data:       { x: 300, y: 635, t: "DATA_ROOT", s: "settings · secrets", w: 150 },
+    media:      { x: 480, y: 635, t: "MEDIA_ROOT", s: "downloads · films", w: 150 },
+    backups:    { x: 660, y: 635, t: "BACKUP_ROOT", s: "another disk", w: 150 },
+    p_ts:       { x: 822, y: 505, t: "Tailscale", s: "", w: 92, h: 36, cls: "planned" },
+    p_vw:       { x: 923, y: 505, t: "Vaultwarden", s: "", w: 92, h: 36, cls: "planned" },
+    p_ai:       { x: 822, y: 555, t: "Ollama+Kiwix", s: "", w: 92, h: 36, cls: "planned" },
+    p_sb:       { x: 923, y: 555, t: "Soulbeet", s: "", w: 92, h: 36, cls: "planned" },
+    p_im:       { x: 822, y: 605, t: "Immich", s: "", w: 92, h: 36, cls: "planned" },
+    p_ha:       { x: 923, y: 605, t: "Home Asst.", s: "", w: 92, h: 36, cls: "planned" },
+  };
+
+  const flows = {
+    open: [
+      { at: "phone", text: "You open http://radarr.casa.home on your phone, or tap its card in the portal." },
+      { from: "phone", to: "adguard", text: "The phone asks AdGuard, the home DNS, where that name is. A wildcard rule answers: the host's LAN address." },
+      { from: "phone", to: "npm", text: "The phone connects to port 80 on the host, where Nginx Proxy Manager listens." },
+      { from: "npm", to: "tinyauth", text: "Before forwarding, Nginx asks Tinyauth whether this browser has a valid session." },
+      { from: "tinyauth", to: "npm", text: "Yes: go ahead. If not, Nginx sends you to auth.casa.home to log in once; the session covers every protected name for 7 days." },
+      { from: "npm", to: "arr", text: "Nginx forwards to radarr:7878 over the shared Docker network. Radarr's own login is off, and its port only listens on 127.0.0.1." },
+      { from: "arr", to: "phone", text: "The page reaches the phone." },
+    ],
+    film: [
+      { at: "phone", text: "Someone asks for a film in Jellyseerr, which keeps its own Jellyfin accounts." },
+      { from: "phone", to: "jellyseerr", text: "Through Nginx, the request reaches Jellyseerr." },
+      { from: "jellyseerr", to: "arr", text: "Jellyseerr hands it to Radarr, which asks Prowlarr to search the indexers." },
+      { from: "arr", to: "byparr", text: "Some indexers show a Cloudflare challenge: Byparr solves it with a headless browser." },
+      { from: "byparr", to: "web", text: "The search reaches the indexers and the results come back to Radarr." },
+      { from: "arr", to: "qbit", text: "Radarr sends the best torrent to qBittorrent, which has no network of its own: it lives inside Gluetun." },
+      { from: "qbit", to: "vpn", text: "Gluetun lets traffic out only through the ProtonVPN tunnel. If the VPN drops, downloads stop instead of leaking." },
+      { from: "qbit", to: "media", text: "The film lands in MEDIA_ROOT/downloads; Radarr renames it and moves it into the library, and Bazarr adds subtitles." },
+      { from: "media", to: "jellyfin", text: "Jellyfin finds it in its library." },
+      { from: "jellyfin", to: "tv", text: "It plays on the TV, which talks to Jellyfin directly on port 8096." },
+    ],
+    deploy: [
+      { at: "github", text: "A change to a stack's compose.yaml is merged into main on GitHub." },
+      { from: "github", to: "dockhand", text: "The owner presses sync in Dockhand, which clones the repository with a read-only token." },
+      { from: "dockhand", to: "trek", text: "Dockhand fills in the stack's variables and encrypted secrets, and runs docker compose up." },
+      { from: "trek", to: "data", text: "The container keeps its data in DATA_ROOT, outside Git, so a redeploy changes the app and keeps its data." },
+    ],
+    backup: [
+      { at: "data", text: "Every 24 hours, counted from the last run, the nightly plan starts." },
+      { from: "data", to: "backrest", text: "Backrest reads DATA_ROOT read-only: it cannot change live data." },
+      { from: "backrest", to: "backups", text: "It encrypts, deduplicates and stores a snapshot on another disk, keeping 24 hourly, 30 daily and 12 monthly." },
+      { from: "backups", to: "data", text: "To restore, a snapshot is copied back. The repository password lives outside the host." },
+    ],
+  };
+
+  const el = (tag, attrs = {}, parent = svg) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    parent.appendChild(e);
+    return e;
+  };
+
+  for (const z of zones) {
+    el("rect", { x: z.x, y: z.y, width: z.w, height: z.h, rx: 10, class: "zone-rect" });
+    el("text", { x: z.x + 12, y: z.y + 20, class: "zone-label" }).textContent = z.label;
+  }
+  for (const b of boxes) {
+    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 8, class: "box-rect", style: `stroke:var(${b.color})` });
+    el("text", { x: b.x + 10, y: b.y + 18, class: "box-label", style: `fill:var(${b.color})` }).textContent = b.label;
+  }
+  // The shared network npm uses to reach every web app by container name.
+  el("path", { d: "M450 223 V340 M380 340 H930 M610 223 V340 M735 223 V340 M890 223 V340", class: "net-line" });
+  el("text", { x: 936, y: 344, class: "net-label" }).textContent = "proxy";
+
+  const edgeLayer = el("g");
+  const nodeEls = {};
+  for (const [id, n] of Object.entries(nodes)) {
+    const w = n.w || 140, h = n.h || 46;
+    const g = el("g", { class: `node ${n.cls || ""}`, transform: `translate(${n.x - w / 2} ${n.y - h / 2})` });
+    el("rect", { width: w, height: h, rx: 8 }, g);
+    if (n.s) {
+      el("text", { x: 10, y: 19, class: "t" }, g).textContent = n.t;
+      el("text", { x: 10, y: 35, class: "s" }, g).textContent = n.s;
+    } else {
+      el("text", { x: w / 2, y: h / 2 + 4, class: "t", "text-anchor": "middle" }, g).textContent = n.t;
+    }
+    nodeEls[id] = g;
+  }
+  const halo = el("circle", { r: 13, class: "halo", opacity: 0 });
+  const dot = el("circle", { r: 6, class: "dot", opacity: 0 });
+
+  const stepsEl = document.getElementById("steps");
+  const playBtn = document.getElementById("play");
+  const prevBtn = document.getElementById("prev");
+  const nextBtn = document.getElementById("next");
+  let flowId = "open", index = 0, timer = null, anims = [];
+  const pos = (id) => `translate(${nodes[id].x}px, ${nodes[id].y}px)`;
+
+  function render() {
+    const steps = flows[flowId];
+    stepsEl.replaceChildren(...steps.map((s, i) => {
+      const li = document.createElement("li");
+      li.textContent = s.text;
+      if (i === index) { li.className = "current"; li.setAttribute("aria-current", "step"); }
+      return li;
+    }));
+    for (const g of Object.values(nodeEls)) g.classList.remove("seen", "active");
+    edgeLayer.replaceChildren();
+    for (let i = 0; i <= index; i++) {
+      const s = steps[i];
+      if (s.from) {
+        const a = nodes[s.from], b = nodes[s.to];
+        el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: "flow-edge", "stroke-dasharray": "6 5" }, edgeLayer);
+        nodeEls[s.from].classList.add("seen");
+      }
+      nodeEls[s.to || s.at].classList.add("seen");
+    }
+    nodeEls[steps[index].to || steps[index].at].classList.add("active");
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === steps.length - 1;
+  }
+
+  function moveDot(step) {
+    anims.forEach((a) => a.cancel());
+    const target = step.to || step.at;
+    const op = (c) => (c === dot ? 1 : 0.25);
+    if (!step.from || reduce.matches) {
+      anims = [dot, halo].map((c) => c.animate(
+        [{ transform: pos(target), opacity: 0 }, { transform: pos(target), opacity: op(c) }],
+        { duration: 200, easing: "ease", fill: "forwards" }));
+      return;
+    }
+    anims = [dot, halo].map((c) => c.animate(
+      [{ transform: pos(step.from), opacity: op(c) }, { transform: pos(target), opacity: op(c) }],
+      { duration: 900, easing: "cubic-bezier(0.77, 0, 0.175, 1)", fill: "forwards" }));
+  }
+
+  function go(i) {
+    index = Math.max(0, Math.min(i, flows[flowId].length - 1));
+    render();
+    moveDot(flows[flowId][index]);
+  }
+  function stop() { clearInterval(timer); timer = null; playBtn.textContent = "Play"; }
+  function play() {
+    if (timer) { stop(); return; }
+    playBtn.textContent = "Pause";
+    if (index === flows[flowId].length - 1) go(0);
+    timer = setInterval(() => (index >= flows[flowId].length - 1 ? stop() : go(index + 1)), 2400);
+  }
+
+  document.querySelectorAll("[data-flow]").forEach((b) => b.addEventListener("click", () => {
+    stop();
+    flowId = b.dataset.flow;
+    document.querySelectorAll("[data-flow]").forEach((t) => t.setAttribute("aria-pressed", String(t === b)));
+    go(0);
+  }));
+  playBtn.addEventListener("click", play);
+  prevBtn.addEventListener("click", () => { stop(); go(index - 1); });
+  nextBtn.addEventListener("click", () => { stop(); go(index + 1); });
+  go(0);
+})();
+</script>
+</body>
+</html>

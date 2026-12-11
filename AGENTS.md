@@ -44,12 +44,13 @@ Compose files are only part of the homelab. This state is kept in each app's dat
 3. A row in the name table in `stacks/infra/README.md`.
 4. An Uptime Kuma monitor by container name, added to the `homelab` status page and to the monitor table in `stacks/monitoring/README.md`.
 5. A portal card in `stacks/portal/compose.yaml` and its `INFO` entry in `custom-js`.
-6. The architecture map and its PNGs (see Documentation), the root README if it is user-visible, and its first-start steps in `docs/INSTALL.md`.
+6. The architecture map and its PNGs, the interactive map (see Documentation), the root README if it is user-visible, and its first-start steps in `docs/INSTALL.md`.
 7. Backups need nothing if its data is under `DATA_ROOT`; exclude log or cache folders that change constantly.
 
 ## Documentation
 
 - `docs/architecture.html` is the architecture map (self-contained, logos inlined); `docs/architecture.png` and `docs/architecture-dark.png` are its screenshots used by `README.md`. Update it in the same change that adds, removes or moves a stack or a service, then re-render both PNGs (headless Chromium/Edge, window 1640x1250, scale 2; dark = `data-theme="dark"` on `<html>`). Keep it to what is actually deployed; planned items stay in the README roadmap.
+- `docs/map/index.html` is the interactive map, published with GitHub Pages at `c4rl0s04.github.io/homelab/map/` (Pages serves `docs/` from `main`). It follows four journeys (open an app, request a film, deploy, backup) and shows planned services in a separate dashed box. Update its nodes and journeys with the architecture map. The request flows in `README.md` are Mermaid diagrams: keep them in step with it. Neither may show the host's IP, real paths or account names.
 - `docs/INSTALL.md` installs from scratch, including the first-start steps done in each app's UI. Update it when a service is added or its first-start setup changes.
 - `README.md` is the public showcase; operator detail belongs in each stack's README. Screenshots live in `docs/screens/`; retake the affected one when a UI changes visibly, and check it for private data (usernames, IPs, visited domains) before committing.
 
