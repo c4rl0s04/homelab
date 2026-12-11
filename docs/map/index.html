@@ -346,8 +346,6 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
   el("path", { d: "M450 223 V340 M380 340 H930 M610 223 V340 M735 223 V340 M890 223 V340", class: "net-line" });
   el("text", { x: 936, y: 344, class: "net-label" }).textContent = "proxy";
 
-  const pastLayer = el("g");
-  const nowLayer = el("g"); // under the nodes, so a hop never covers a label
   const nodeEls = {};
   for (const [id, n] of Object.entries(nodes)) {
     const w = n.w || 140, h = n.h || 46;
@@ -362,7 +360,31 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
     }
     nodeEls[id] = g;
   }
-  const nowEdge = el("line", { class: "edge-now", opacity: 0 }, nowLayer);
+  // Hops are drawn above the boxes but stop at their borders, so they never cover a label.
+  const defs = el("defs");
+  const arrow = el("marker", { id: "arrow", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0 1 L9 5 L0 9 Z", fill: "var(--signal)" }, arrow);
+  const pastLayer = el("g");
+  const nowEdge = el("path", { class: "edge-now", opacity: 0 });
+  const size = (n) => ({ hw: (n.w || 140) / 2, hh: (n.h || 46) / 2 });
+  // Where a ray from a box's centre towards (px, py) leaves the box, plus a small gap.
+  function exitToward(n, px, py) {
+    const { hw, hh } = size(n), dx = px - n.x, dy = py - n.y, d = Math.hypot(dx, dy);
+    const t = Math.min(hw / Math.abs(dx || 1e-9), hh / Math.abs(dy || 1e-9)) + 6 / d;
+    return { x: n.x + dx * t, y: n.y + dy * t };
+  }
+  // A hop is a gentle curve bowed upwards (a step's `bend` can flip or deepen it), so it clears the boxes in between.
+  function hop(step) {
+    const a = nodes[step.from], b = nodes[step.to];
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    let nx = -dy / len, ny = dx / len;
+    if (ny > 0 || (Math.abs(ny) < 1e-6 && nx > 0)) { nx = -nx; ny = -ny; }
+    const k = (step.bend ?? 1) * Math.min(len * 0.22, 60);
+    const cx = (a.x + b.x) / 2 + nx * k, cy = (a.y + b.y) / 2 + ny * k;
+    const s0 = exitToward(a, cx, cy), s1 = exitToward(b, cx, cy);
+    return `M${s0.x.toFixed(1)} ${s0.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${s1.x.toFixed(1)} ${s1.y.toFixed(1)}`;
+  }
+  const restPoint = (id) => { const n = nodes[id], { hw, hh } = size(n); return { x: n.x + hw - 12, y: n.y - hh + 12 }; };
   const trail = el("circle", { r: 14, class: "trail", opacity: 0 });
   const dot = el("circle", { r: 5.5, class: "dot", opacity: 0 });
 
@@ -376,7 +398,7 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
   const prevBtn = document.getElementById("prev");
   const nextBtn = document.getElementById("next");
   const PLAY = "M4 2.5v11L13 8 4 2.5Z", PAUSE = "M4 2.5h3v11H4zM9 2.5h3v11H9z";
-  let flowId = "open", index = 0, timer = null, anims = [];
+  let flowId = "open", index = 0, timer = null;
 
   function buildSteps() {
     stepsEl.replaceChildren(...flows[flowId].map((s, i) => {
@@ -404,8 +426,7 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
     for (let i = 0; i < index; i++) {
       const s = steps[i];
       if (s.from) {
-        const a = nodes[s.from], b = nodes[s.to];
-        el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: "edge-past" }, pastLayer);
+        el("path", { d: hop(s), class: "edge-past", "marker-end": "url(#arrow)" }, pastLayer);
         nodeEls[s.from].classList.add("seen");
       }
       nodeEls[s.to || s.at].classList.add("seen");
@@ -419,38 +440,38 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
     g.classList.remove("active"); void g.getBBox(); g.classList.add("active");
   }
 
-  // The one authored motion: the current hop draws itself while the signal travels it, then the target lights up.
+  // The one authored motion: the current hop draws itself while the signal travels along it, then the target lights up.
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  let raf = 0;
+  function place(p) {
+    dot.setAttribute("transform", `translate(${p.x} ${p.y})`);
+    trail.setAttribute("transform", `translate(${p.x} ${p.y})`);
+  }
   function travel(step) {
-    anims.forEach((a) => a.cancel());
+    cancelAnimationFrame(raf);
     const target = step.to || step.at;
-    const b = nodes[target];
-    const at = (n) => `translate(${n.x}px, ${n.y}px)`;
-    if (step.from) {
-      const a = nodes[step.from];
-      Object.entries({ x1: a.x, y1: a.y, x2: b.x, y2: b.y }).forEach(([k, v]) => nowEdge.setAttribute(k, v));
-      const len = Math.hypot(b.x - a.x, b.y - a.y);
-      nowEdge.setAttribute("stroke-dasharray", len);
-      nowEdge.setAttribute("opacity", 1);
-    } else {
+    nowEdge.removeAttribute("marker-end");
+    dot.setAttribute("opacity", 1); trail.setAttribute("opacity", 0.22);
+    if (!step.from) {
       nowEdge.setAttribute("opacity", 0);
-    }
-    if (!step.from || reduce.matches) {
-      if (step.from) nowEdge.style.strokeDashoffset = 0;
-      dot.setAttribute("opacity", 1); trail.setAttribute("opacity", 0.22);
-      anims = [dot, trail].map((c) => c.animate([{ transform: at(b) }, { transform: at(b) }], { duration: 1, fill: "forwards" }));
+      place(restPoint(target));
       arrive(target);
       return;
     }
-    const a = nodes[step.from];
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    const opts = { duration: 850, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" };
-    dot.setAttribute("opacity", 1); trail.setAttribute("opacity", 0.22);
-    anims = [
-      dot.animate([{ transform: at(a) }, { transform: at(b) }], opts),
-      trail.animate([{ transform: `${at(a)} scale(0.6)` }, { transform: `${at(b)} scale(1)` }], { ...opts, duration: 980 }),
-      nowEdge.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], opts),
-    ];
-    anims[0].onfinish = () => arrive(target);
+    nowEdge.setAttribute("d", hop(step));
+    nowEdge.setAttribute("opacity", 1);
+    const len = nowEdge.getTotalLength();
+    nowEdge.setAttribute("stroke-dasharray", len);
+    const finish = () => { nowEdge.setAttribute("stroke-dashoffset", 0); place(nowEdge.getPointAtLength(len)); nowEdge.setAttribute("marker-end", "url(#arrow)"); arrive(target); };
+    if (reduce.matches) { finish(); return; }
+    const t0 = performance.now(), dur = 850;
+    const frame = (now) => {
+      const t = Math.min(1, (now - t0) / dur), e = ease(t);
+      nowEdge.setAttribute("stroke-dashoffset", len * (1 - e));
+      place(nowEdge.getPointAtLength(len * e));
+      if (t < 1) raf = requestAnimationFrame(frame); else finish();
+    };
+    raf = requestAnimationFrame(frame);
   }
 
   function go(i) {
