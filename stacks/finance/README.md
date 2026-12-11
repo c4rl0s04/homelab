@@ -91,8 +91,10 @@ Images are pinned. Before changing a tag, take a Backrest snapshot: Firefly migr
 
 ## Checklist
 
-- [ ] Stack deploys from `main`; `firefly` healthy, database under `${DATA_ROOT}/firefly/database`.
-- [ ] `firefly.casa.home` opens logged in after Tinyauth; without a session it redirects to the login; a forged `Remote-Email` from outside npm is not logged in.
-- [ ] The importer starts with `COMPOSE_PROFILES=importer`, imports a CSV, and re-importing it adds nothing; it is stopped afterwards.
-- [ ] The API answers `/api/v1/about` with a token and refuses calls without one.
-- [ ] Ports 3011 and 3012 are refused from another device.
+- [x] Stack deploys from `main`; `firefly` healthy, database under `${DATA_ROOT}/firefly/database` (2026-12-12). The personal access client was created once after the first start.
+- [x] `firefly.casa.home` opens logged in after Tinyauth (the owner set up Firefly and created the importer token); without a session it redirects to the login, also with a forged `Remote-Email` header (2026-12-12).
+- [x] The importer starts with `COMPOSE_PROFILES=importer` and its token reaches the API (`/api/v1/about/user` 200 from the container); removing the variable does not stop it, so it was removed with `docker rm -f firefly-importer` (2026-12-12).
+- [ ] The importer imports a real bank CSV, and re-importing it adds nothing; its configuration is saved under `${DATA_ROOT}/firefly/importer`.
+- [x] The API answers with a token and refuses calls without one (throwaway test, 2026-12-11).
+- [x] Uptime Kuma monitor `http://firefly:8080/health` is up and on the `homelab` status page (18 monitors); the portal card shows after Desmontar + Desplegar of `portal` (2026-12-12).
+- [ ] Ports 3011 and 3012 are refused from another device. Both are published on `127.0.0.1` only (`docker ps`).
