@@ -11,9 +11,9 @@
 
 ## 3. Owner steps (outside Git)
 
-- [ ] 3.1 Owner: add the Git stack `genealogy` in Dockhand with `DATA_ROOT` and `TZ`, and deploy. Verified when `gramps` is healthy.
-- [ ] 3.2 Owner: create the owner account on the host at `http://127.0.0.1:3013`, then add the npm proxy host `gramps.casa.home` → `gramps:5000`. Verified when the login page opens from a phone and port 3013 does not.
-- [ ] 3.3 Owner: add the Uptime Kuma monitor `http://gramps:5000/ready` to the `homelab` status page; Desmontar and Desplegar `portal`. Verified when the monitor is up and the card shows.
+- [x] 3.1 Owner: add the Git stack `genealogy` in Dockhand with `DATA_ROOT` and `TZ`, and deploy. Verified when `gramps` is healthy.
+- [x] 3.2 Owner: create the owner account on the host at `http://127.0.0.1:3013`, then add the npm proxy host `gramps.casa.home` → `gramps:5000`. Verified when the login page opens from a phone and port 3013 does not.
+- [x] 3.3 Owner: add the Uptime Kuma monitor `http://gramps:5000/ready` to the `homelab` status page; Desmontar and Desplegar `portal`. Verified when the monitor is up and the card shows.
 
 ## 4. Final check
 
