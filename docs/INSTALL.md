@@ -13,7 +13,7 @@ Each step says what to do; the stack READMEs keep the detail (variables, data, w
 | A router whose DHCP lets you set the DNS server | Devices must ask AdGuard for the names | Set the DNS by hand on each device |
 | A copy of this repository on GitHub (a fork) | Dockhand deploys from Git | Run each stack with `docker compose` instead (see each README) |
 | A paid ProtonVPN plan with port forwarding | `media` downloads only through ProtonVPN | Leave `media` out, or adapt Gluetun to another provider |
-| An NVIDIA GPU | Beszel's agent uses the NVIDIA image | Remove `beszel-agent`, or use the plain `henrygd/beszel-agent` image without the GPU reservation |
+| An NVIDIA GPU | Beszel's agent uses the NVIDIA image; Jellyfin can convert video on it | Remove `beszel-agent`, or use the plain `henrygd/beszel-agent` image without the GPU reservation. Jellyfin needs no change: it uses the CPU |
 
 **The names are fixed to `casa.home`.** They appear in `infra` (Tinyauth), `monitoring` (Beszel), `tools` (Cobalt), `finance` (Firefly), `genealogy` (Gramps Web), `trek` and about twenty links in `portal`. Using another domain means changing those files and the AdGuard rewrite. Keep two labels before the last one (`casa.home`, not `home`): the shared login cookie needs a parent domain.
 
@@ -73,7 +73,8 @@ Deploy with the variables in `stacks/media/README.md`. `QBIT_API_KEY` does not e
 
 1. **qBittorrent** (`http://qbit.casa.home`):
    - log in as `admin` with the temporary password from `docker logs qbittorrent`;
-   - Options → Downloads: default save path `/downloads/`, incomplete torrents in `/downloads/incomplete/`;
+   - Options → Downloads: default save path `/downloads/`, turn on "Keep incomplete torrents in" `/downloads/incomplete/`;
+   - Options → BitTorrent: 4 active downloads at most, with "Do not count slow torrents in these limits" off;
    - add a category `movies` saving to `/downloads/movies`;
    - Options → Web UI: bypass authentication for clients in `172.21.0.0/16`;
    - create the Web UI API key, store it in Dockhand as the secret `QBIT_API_KEY`, and redeploy `media`.
@@ -89,14 +90,17 @@ Deploy with the variables in `stacks/media/README.md`. `QBIT_API_KEY` does not e
    - Settings → Indexers: add a FlareSolverr proxy at `http://byparr:8191` with a tag;
    - add your indexers with that tag;
    - Settings → Apps: Radarr, Prowlarr server `http://prowlarr:9696`, Radarr server `http://radarr:7878`, with Radarr's API key (Radarr → Settings → General).
-4. **Jellyfin** (`http://jellyfin.casa.home`): run the wizard, create your account and add a Movies library at `/media/movies`. TV and phone apps connect to `http://<host IP>:8096`.
+4. **Jellyfin** (`http://jellyfin.casa.home`): run the wizard, create your account and add a Movies library at `/media/movies`. TV and phone apps connect to `http://<host IP>:8096`. Then create an API key (Dashboard → API Keys) and add the Emby / Jellyfin connection in Radarr → Settings → Connect, with the values in `stacks/media/README.md`.
 5. **Jellyseerr** (`http://jellyseer.casa.home`):
    - sign in with Jellyfin at `jellyfin:8096`;
    - add Radarr at `radarr` port `7878` with its API key, root folder `/data/media/movies`.
 6. **Bazarr** (`http://bazarr.casa.home`):
    - Settings → Radarr: `radarr` port `7878` with its API key;
    - pick languages and subtitle providers;
+   - Settings → Subtitles: automatic synchronization on, "Movies Score Threshold For Audio Sync" 85;
    - set authentication to none (it is behind Tinyauth).
+
+If films and downloads share a mechanical disk, or the host has an NVIDIA GPU, see "Keeping playback smooth" in `stacks/media/README.md`.
 
 ## 6. `portal`, `tools`, `trek`, `finance`, `genealogy`
 

@@ -65,6 +65,8 @@ services:
     volumes:
       - ${DATA_ROOT:?Set DATA_ROOT}/media/qbittorrent:/config
       - ${MEDIA_ROOT:?Set MEDIA_ROOT}/downloads:/downloads
+      # Unfinished downloads only; INCOMPLETE_ROOT can put them on a faster disk.
+      - ${INCOMPLETE_ROOT:-${MEDIA_ROOT}/downloads/incomplete}:/downloads/incomplete
     restart: unless-stopped
 
   # Keeps qBittorrent's listening port equal to the port ProtonVPN forwards.
@@ -119,7 +121,12 @@ services:
     image: jellyfin/jellyfin@sha256:357724bf0ae27a672c7cbaa899db2d9abeb13dbd8657ccce750258a4c059d037
     container_name: jellyfin
     logging: *logging
-    environment: *lsio-env
+    # `nvidia` gives it the GPU; with the default the NVIDIA_* variables do nothing.
+    runtime: ${JELLYFIN_RUNTIME:-runc}
+    environment:
+      <<: *lsio-env
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
     ports:
       - "8096:8096" # TV and phone apps connect here directly
     volumes:
