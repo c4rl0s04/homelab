@@ -30,6 +30,9 @@ Every container is on infra's `proxy` network (this stack's default network *is*
 | Prowlarr | Byparr | `http://byparr:8191`, type FlareSolverr | Prowlarr → Settings → Indexers (proxies) |
 | Radarr | qBittorrent | host `gluetun`, port `8080`, category `movies` | Radarr → Settings → Download Clients |
 | Bazarr | Radarr | `radarr:7878` | Bazarr → Settings → Radarr |
+| Radarr | Jellyfin | host `jellyfin`, port `8096`, a Jellyfin API key, Update Library on, map paths from `/data/media/movies` to `/media/movies` | Radarr → Settings → Connect (Emby / Jellyfin) |
+
+Without the last link, Jellyfin can miss a film that Radarr replaced and fail to play it, because it still points to the old file.
 
 ### Paths
 
@@ -38,9 +41,23 @@ Radarr and qBittorrent see the download folder under different names, so Radarr 
 | Host folder | qBittorrent | Radarr / Bazarr | Jellyfin |
 | --- | --- | --- | --- |
 | `${MEDIA_ROOT}/downloads` | `/downloads` (unfinished in `incomplete/`, finished in `movies/`) | `/data/downloads` (also mounted as `/downloads`) | — |
+| `INCOMPLETE_ROOT` (default `${MEDIA_ROOT}/downloads/incomplete`) | `/downloads/incomplete` | — | — |
 | `${MEDIA_ROOT}/media/movies` | — | `/data/media/movies` (root folder; also mounted as `/movies`, an older root folder) | `/media/movies` (library) |
 
 `/data` is all of `MEDIA_ROOT` in one mount, so downloads and the library are on the same filesystem as Radarr sees them.
+
+### Keeping playback smooth
+
+Downloads, subtitle syncs and playback compete for the disk that holds `MEDIA_ROOT`. On a mechanical disk that makes films stutter, so:
+
+- **Unfinished downloads go to a faster disk.** Set `INCOMPLETE_ROOT` to a folder on an SSD and turn on qBittorrent → Options → Downloads → "Keep incomplete torrents in" `/downloads/incomplete`. Each film is copied once to `${MEDIA_ROOT}/downloads` when it completes.
+- **At most 4 downloads at a time, slow ones included:** Options → BitTorrent → Torrent Queueing, maximum active downloads 4, "Do not count slow torrents in these limits" off. Four films usually need 12 to 64 GB. Keep at least that much free on the SSD; queued downloads that had already started and very large films add to it.
+- **Bazarr syncs only doubtful subtitles:** Settings → Subtitles, automatic synchronization on, "Movies Score Threshold For Audio Sync" 85. A sync reads the whole film. If a subtitle above 85 is out of time, sync it by hand from the film's page in Bazarr.
+- **Jellyfin converts video on the GPU.** Needs an NVIDIA GPU; on Linux, also the NVIDIA Container Toolkit with its `nvidia` runtime registered in Docker. Set `JELLYFIN_RUNTIME=nvidia`, then in Dashboard → Playback → Transcoding choose NVIDIA NVENC, enable decoding of H.264, HEVC (8 and 10 bit), VC1 and VP9, and turn on tone mapping for HDR films. Check it with `docker exec jellyfin nvidia-smi -L`.
+
+Image subtitles (PGS, DVDSUB) make Jellyfin convert the whole video in a browser. External or SUBRIP subtitles avoid it.
+
+To go back: let the unfinished downloads end, remove the two variables, redeploy, and choose no hardware acceleration in Jellyfin. With `JELLYFIN_RUNTIME=nvidia` on a host without that runtime, the container does not start.
 
 ### VPN and the forwarded port
 
@@ -61,6 +78,8 @@ Git stack `media`: repository `homelab`, branch `main`, compose file `stacks/med
 | `PUID` / `PGID` | `1000` |
 | `PROTON_WG_PRIVATE_KEY` | Secret. A ProtonVPN WireGuard configuration with port forwarding (NAT-PMP) on: its `PrivateKey` |
 | `QBIT_API_KEY` | Secret. qBittorrent's Web UI API key (`WebUI\APIKey` in its config) |
+| `INCOMPLETE_ROOT` | Optional. A folder on the SSD for unfinished downloads; see "Keeping playback smooth" |
+| `JELLYFIN_RUNTIME` | Optional. `nvidia` to convert video on the GPU; unset, Jellyfin uses the CPU |
 
 Requires `infra` first: it provides the names, the login and the `proxy` network this stack joins.
 
@@ -72,6 +91,7 @@ Requires `infra` first: it provides the names, the login and the `proxy` network
 | `${DATA_ROOT}/media/jellyfin-cache/` | Jellyfin image and transcode cache; regenerates | Yes (small) |
 | `${MEDIA_ROOT}/media/` | Films | No: re-downloadable; protect separately if needed |
 | `${MEDIA_ROOT}/downloads/` | qBittorrent downloads | No |
+| `${INCOMPLETE_ROOT}` | Unfinished downloads | No |
 
 ## Checklist
 
@@ -82,4 +102,9 @@ Requires `infra` first: it provides the names, the login and the `proxy` network
   - Jellyfin keeps its server identity and its library (`/media/movies`).
 - [x] Own logins off behind Tinyauth (2026-11-13 and 11-15; details in `stacks/infra/README.md`).
 - [x] Byparr capped at 2 CPUs (2026-11-16): its headless Chrome spiked past that and slowed other stacks.
+- [x] Radarr tells Jellyfin about new and replaced films, and Bazarr also uses the YIFY provider, which needs no account (2027-01-01). Checked: the connection settings; not yet seen on a real import.
+- [ ] GPU conversion on: a film with image subtitles plays and the FFmpeg log shows `h264_nvenc` above 1x.
+- [ ] Unfinished downloads on the SSD: one download goes from start to library and leaves nothing behind.
+- [ ] Bazarr threshold at 85: a subtitle above it is saved without an audio sync.
+- [ ] A film plays for 10 minutes without stopping while 4 downloads run.
 - Known issue: Radarr and Prowlarr log SSL errors reaching their update and notification servers. The old logs show the same before the migration, so it is a host network issue, not the cutover.
