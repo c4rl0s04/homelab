@@ -34,7 +34,7 @@ Compose files are only part of the homelab. This state is kept in each app's dat
 | Backup repository, plan, excludes and schedule | Backrest config | `stacks/infra/README.md` |
 | Stack variables and secrets | Dockhand database (encrypted) | Each stack's variable table |
 | Monitors and the `homelab` status page | Uptime Kuma database | `stacks/monitoring/README.md` |
-| Links between the media apps (download client, indexers, paths) | Each app's database | `stacks/media/README.md` |
+| Links between the media apps (download client, indexers, paths), and their download, subtitle sync and video conversion settings | Each app's database or config | `stacks/media/README.md` |
 | Firefly user, accounts, rules and API tokens; CSV import configurations | Firefly's database; `${DATA_ROOT}/firefly/importer` | `stacks/finance/README.md` |
 | Gramps Web users and family tree | `${DATA_ROOT}/gramps` | `stacks/genealogy/README.md` |
 | Own logins turned off behind Tinyauth | Each app's config | `stacks/infra/README.md` checklist |
