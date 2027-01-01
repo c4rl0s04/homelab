@@ -12,6 +12,8 @@ Films stutter in Jellyfin while downloads run. Measured on 2027-01-01: the mecha
 - qBittorrent counts slow downloads in its limit of 4, so the space used on the faster disk has a practical bound.
 - Bazarr compares a subtitle with the film's audio only when the match is doubtful (score of 85% or less). Today it reads the whole film for practically every subtitle.
 
+Issue: [c4rl0s04/homelab#22](https://github.com/c4rl0s04/homelab/issues/22)
+
 **Out of scope:** moving the library, the databases or Jellyfin's transcode cache to another disk; buying disks; GPU use by other stacks; Castilian subtitles and audio.
 
 ## Capabilities
