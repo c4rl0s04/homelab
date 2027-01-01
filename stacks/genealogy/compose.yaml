@@ -1,0 +1,79 @@
+name: genealogy
+
+# Docker keeps container logs forever by default; cap each container at 3 x 10 MB.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  # Gramps Web: the family tree, with photos, documents, sources and maps.
+  gramps: &gramps
+    image: ghcr.io/gramps-project/grampsweb:26.12.2
+    container_name: gramps
+    cpus: 2
+    logging: *logging
+    restart: unless-stopped
+    ports:
+      # Loopback only; other devices use gramps.casa.home through Nginx Proxy Manager.
+      - "127.0.0.1:${GRAMPS_PORT:-3013}:5000"
+    volumes:
+      - ${DATA_ROOT:?Set DATA_ROOT}/gramps/db:/root/.gramps/grampsdb
+      - ${DATA_ROOT:?Set DATA_ROOT}/gramps/users:/app/users
+      - ${DATA_ROOT:?Set DATA_ROOT}/gramps/media:/app/media
+      - ${DATA_ROOT:?Set DATA_ROOT}/gramps/index:/app/indexdir
+      - ${DATA_ROOT:?Set DATA_ROOT}/gramps/secret:/app/secret # session key, generated on first start
+      # Rebuilt by the app, but the web and the worker must share them.
+      - cache:/app/cache
+      - thumbnails:/app/thumbnail_cache
+      - tmp:/tmp
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      GRAMPSWEB_TREE: Familia
+      GRAMPSWEB_BASE_URL: http://gramps.casa.home
+      GRAMPSWEB_REGISTRATION_DISABLED: "true" # the owner creates the accounts
+      GRAMPSWEB_DISABLE_TELEMETRY: "true"
+      GRAMPSWEB_CELERY_CONFIG__broker_url: redis://gramps-valkey:6379/0
+      GRAMPSWEB_CELERY_CONFIG__result_backend: redis://gramps-valkey:6379/0
+      GRAMPSWEB_RATELIMIT_STORAGE_URI: redis://gramps-valkey:6379/1
+      GUNICORN_NUM_WORKERS: "1" # with more, two people saving at once hit "database is locked" (SQLite)
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5000/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    depends_on: [gramps-valkey]
+    networks: [default, proxy]
+
+  # Background tasks: imports, exports and search indexing. Same image, data and settings as the web.
+  gramps-worker:
+    <<: *gramps
+    container_name: gramps-worker
+    command: celery -A gramps_webapi.celery worker --loglevel=INFO --concurrency=1
+    ports: []
+    healthcheck:
+      disable: true # it serves no web page
+    depends_on:
+      gramps:
+        condition: service_healthy # the web creates the session key and the databases first
+    networks: [default]
+
+  # Task queue between the two. Nothing in it needs keeping.
+  gramps-valkey:
+    image: valkey/valkey:9.1.5-alpine
+    container_name: gramps-valkey
+    logging: *logging
+    restart: unless-stopped
+
+volumes:
+  cache:
+  thumbnails:
+  tmp:
+
+networks:
+  # Shared network from infra: Nginx Proxy Manager serves gramps.casa.home through it.
+  proxy:
+    name: proxy
+    external: true
