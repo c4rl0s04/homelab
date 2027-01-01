@@ -31,6 +31,7 @@
   --tools: #c49be8;
   --trek: #e0b070;
   --finance: #7fd0c4;
+  --genealogy: #d3a6d8;
   --core: #a8a8ae;
   --disk: #84848b;
   --planned: #5c5c63;
@@ -178,12 +179,12 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
 <main class="wrap">
   <header class="intro">
     <h1>How the homelab works</h1>
-    <p>Eight Docker Compose stacks on one host, deployed from Git by Dockhand. Pick a journey and play it to watch which layer handles each step.</p>
+    <p>Nine Docker Compose stacks on one host, deployed from Git by Dockhand. Pick a journey and play it to watch which layer handles each step.</p>
   </header>
 
   <section class="figure" aria-label="Architecture map">
     <div class="diagram" tabindex="0" aria-label="Map; scrolls sideways on small screens">
-      <svg id="svg" viewBox="0 0 1000 760" role="img" aria-labelledby="svg-title"><title id="svg-title">The home network and the host with the stacks dockhand, infra, media, monitoring, portal, tools, trek and finance, the data folders, and planned services</title></svg>
+      <svg id="svg" viewBox="0 0 1000 760" role="img" aria-labelledby="svg-title"><title id="svg-title">The home network and the host with the stacks dockhand, infra, media, monitoring, portal, tools, trek, finance and genealogy, the data folders, and planned services</title></svg>
     </div>
     <p class="scroll-hint">Swipe the map sideways to see all of it.</p>
 
@@ -254,7 +255,8 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
     { x: 770, y: 345, w: 205, h: 95, label: "trek", color: "--trek" },
     { x: 205, y: 455, w: 550, h: 105, label: "tools", color: "--tools" },
     { x: 205, y: 575, w: 550, h: 105, label: "folders on disk", color: "--disk" },
-    { x: 770, y: 455, w: 205, h: 95, label: "finance", color: "--finance" },
+    { x: 770, y: 455, w: 97, h: 95, label: "finance", color: "--finance" },
+    { x: 878, y: 455, w: 97, h: 95, label: "genealogy", color: "--genealogy" },
     { x: 770, y: 565, w: 205, h: 170, label: "planned", color: "--planned" },
   ];
   const nodes = {
@@ -274,14 +276,15 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line-s
     qbit:       { x: 690, y: 285, t: "qBittorrent", s: "inside Gluetun", w: 140 },
     byparr:     { x: 890, y: 285, t: "Byparr", s: "Cloudflare solver", w: 140 },
     dockhand:   { x: 275, y: 400, t: "Dockhand", s: "deploys stacks", w: 120 },
-    kuma:       { x: 422, y: 400, t: "Uptime Kuma", s: "19 monitors", w: 112 },
+    kuma:       { x: 422, y: 400, t: "Uptime Kuma", s: "20 monitors", w: 112 },
     beszel:     { x: 540, y: 400, t: "Beszel", s: "CPU · GPU", w: 100 },
     homepage:   { x: 685, y: 400, t: "Homepage", s: "portal", w: 120 },
     trek:       { x: 872, y: 400, t: "TREK", s: "trips · MCP", w: 120 },
     stirling:   { x: 280, y: 515, t: "Stirling-PDF", s: "PDF tools", w: 120 },
     pairdrop:   { x: 410, y: 515, t: "PairDrop", s: "share files", w: 120 },
     cobalt:     { x: 540, y: 515, t: "Cobalt", s: "video downloads", w: 120 },
-    firefly:    { x: 872, y: 510, t: "Firefly III", s: "spending · CSV import", w: 150 },
+    firefly:    { x: 818, y: 510, t: "Firefly III", s: "spending", w: 85 },
+    gramps:     { x: 926, y: 510, t: "Gramps", s: "family tree", w: 85 },
     neko:       { x: 670, y: 515, t: "Neko", s: "off by default", w: 120, cls: "off" },
     data:       { x: 300, y: 635, t: "DATA_ROOT", s: "settings · secrets", w: 150 },
     media:      { x: 480, y: 635, t: "MEDIA_ROOT", s: "downloads · films", w: 150 },
