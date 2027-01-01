@@ -84,7 +84,8 @@ Deploy with the variables in `stacks/media/README.md`. `QBIT_API_KEY` does not e
    - turn its own login off: stop the container, set `<AuthenticationMethod>External</AuthenticationMethod>` in `${DATA_ROOT}/media/radarr/config.xml` and start it again. `DisabledForLocalAddresses` is not enough: npm forwards the client's address;
    - Settings → Media Management: root folder `/data/media/movies`;
    - Settings → Download Clients: qBittorrent, host `gluetun`, port `8080`, category `movies`;
-   - Settings → Download Clients → Remote Path Mappings: host `gluetun`, remote `/downloads/`, local `/data/downloads/`.
+   - Settings → Download Clients → Remote Path Mappings: host `gluetun`, remote `/downloads/`, local `/data/downloads/`;
+   - optional: the quality profile and custom formats in `stacks/media/README.md` ("Quality and language rules").
 3. **Prowlarr** (`http://prowlarr.casa.home`):
    - turn the login off the same way, in `${DATA_ROOT}/media/prowlarr/config.xml`;
    - Settings → Indexers: add a FlareSolverr proxy at `http://byparr:8191` with a tag;

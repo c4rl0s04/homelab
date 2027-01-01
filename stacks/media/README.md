@@ -46,6 +46,21 @@ Radarr and qBittorrent see the download folder under different names, so Radarr 
 
 `/data` is all of `MEDIA_ROOT` in one mount, so downloads and the library are on the same filesystem as Radarr sees them.
 
+### Quality and language rules
+
+Radarr picks a release by quality first, then by custom format score. The profile "Películas 1080p", used by Jellyseerr and every film, allows 720p and 1080p from web and Blu-ray (no cinema recordings), upgrades up to WEB 1080p and has a minimum score of 0. 1080p releases need at least 30 MB per minute (Settings → Quality).
+
+The profile's language is **Any**, because "Original" rejects a release labelled only as Spanish. These custom formats do the filtering:
+
+| Custom format | Matches | Score |
+| --- | --- | --- |
+| Audio Castellano | `castellano`, `español`, `spanish` or `esp` in the title, not about subtitles; not with `latino` or `lat`, unless it says `castellano` | 100 |
+| Solo latino | `latino` or `lat`, without `castellano` or `esp`, and no original language | -10000 |
+| Solo otro idioma | Neither the original language, Spanish nor an unknown one | -10000 |
+| Audio indio | Hindi, Tamil or Telugu in the title | -10000 |
+
+Limits: an English 1080p release still beats a 720p one in Spanish, a film already at 1080p is not replaced for its language, and a release labelled only as Spanish may lack English audio.
+
 ### Keeping playback smooth
 
 Downloads, subtitle syncs and playback compete for the disk that holds `MEDIA_ROOT`. On a mechanical disk that makes films stutter, so:
@@ -103,7 +118,8 @@ Requires `infra` first: it provides the names, the login and the `proxy` network
 - [x] Own logins off behind Tinyauth (2026-11-13 and 11-15; details in `stacks/infra/README.md`).
 - [x] Byparr capped at 2 CPUs (2026-11-16): its headless Chrome spiked past that and slowed other stacks.
 - [x] Radarr tells Jellyfin about new and replaced films, and Bazarr also uses the YIFY provider, which needs no account (2027-01-01). Checked: the connection settings; not yet seen on a real import.
-- [ ] GPU conversion on: a film with image subtitles plays and the FFmpeg log shows `h264_nvenc` above 1x.
+- [x] GPU conversion on (2027-01-01): a film with image subtitles plays and the FFmpeg log shows `h264_nvenc` at 2.9x; it was 1.02x on the CPU.
+- [x] Radarr language rules (2027-01-01): in real searches, a release labelled only as Spanish scores 100 and is no longer rejected for its language, and French-only and Ukrainian-only ones are rejected. Not yet seen: a download chosen by these rules.
 - [ ] Unfinished downloads on the SSD: one download goes from start to library and leaves nothing behind.
 - [ ] Bazarr threshold at 85: a subtitle above it is saved without an audio sync.
 - [ ] A film plays for 10 minutes without stopping while 4 downloads run.
