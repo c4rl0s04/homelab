@@ -56,6 +56,7 @@ Optional: `ADGUARD_UI_PORT` (3000), `NPM_ADMIN_PORT` (81), `BACKREST_PORT` (9898
   | `jellyfin.casa.home` | `jellyfin:8096` | Jellyfin's own (TV and phone apps cannot use Tinyauth) |
   | `jellyseer.casa.home` | `jellyseerr:5055` | Jellyfin account |
   | `trek.casa.home` | `trek:3000` | TREK's own accounts (shared with other people) |
+  | `gramps.casa.home` | `gramps:5000` | Gramps Web's own accounts (shared with relatives) |
   | `npm.casa.home` | `npm:81` | npm's own: it configures Tinyauth, so it must not depend on it |
   | `auth.casa.home` | `tinyauth:3000` | The login page itself |
 

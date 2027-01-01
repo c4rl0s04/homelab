@@ -29,6 +29,7 @@ Open `http://dockhand.casa.home` (Tinyauth, then Dockhand's own login) (or `http
 | `portal` | Git stack from `stacks/portal/compose.yaml` |
 | `tools` | Git stack from `stacks/tools/compose.yaml` |
 | `finance` | Git stack from `stacks/finance/compose.yaml` |
+| `genealogy` | Git stack from `stacks/genealogy/compose.yaml` |
 
 The old `streaming` stack was replaced by `media` on 2026-11-12. Do not start both: their container names and ports overlap.
 

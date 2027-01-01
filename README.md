@@ -1,10 +1,10 @@
 <h1 align="center">homelab</h1>
 
 <p align="center">
-  <img alt="8 stacks" src="https://img.shields.io/badge/Docker_Compose-8_stacks-2496ED?logo=docker&logoColor=white">
-  <img alt="27 containers" src="https://img.shields.io/badge/containers-27-0db7ed">
+  <img alt="9 stacks" src="https://img.shields.io/badge/Docker_Compose-9_stacks-2496ED?logo=docker&logoColor=white">
+  <img alt="30 containers" src="https://img.shields.io/badge/containers-30-0db7ed">
   <img alt="Deployed by Dockhand" src="https://img.shields.io/badge/deployed_by-Dockhand-0f766e">
-  <img alt="19 monitors" src="https://img.shields.io/badge/Uptime_Kuma-19_monitors-5cdd8b">
+  <img alt="20 monitors" src="https://img.shields.io/badge/Uptime_Kuma-20_monitors-5cdd8b">
   <img alt="Nightly backups" src="https://img.shields.io/badge/backups-nightly,_encrypted-6366f1">
   <img alt="Host" src="https://img.shields.io/badge/host-Windows_today,_Linux_next-64748b">
 </p>
@@ -25,7 +25,7 @@ A personal homelab built as **independent Docker Compose stacks, versioned in Gi
 - **One login for everything.** Tinyauth sits in front of the admin UIs. Their own logins are switched off and their ports listen only on `127.0.0.1`, so nobody on the network can go around it.
 - **Downloads only through the VPN.** qBittorrent has no network of its own: it shares Gluetun's, and Gluetun only lets traffic out through the ProtonVPN WireGuard tunnel. A sidecar keeps the forwarded port in sync.
 - **Watched and backed up.**
-  - Uptime Kuma checks 18 services every minute (19 monitors; Neko's is paused while it is off).
+  - Uptime Kuma checks 19 services every minute (20 monitors; Neko's is paused while it is off).
   - Beszel keeps CPU, memory and GPU history for the host and each container.
   - Backrest makes encrypted, deduplicated backups of all app data every night to a second disk.
 - **Portable by design.** Compose files hold no host paths: every path comes from a variable (`DATA_ROOT`, `MEDIA_ROOT`, `BACKUP_ROOT`).
@@ -96,7 +96,7 @@ sequenceDiagram
 3. Before forwarding, Nginx asks **Tinyauth** whether the browser has a valid session (`auth_request`). If not, it redirects to `auth.casa.home` and comes back after the login. The session cookie covers all of `casa.home`, so you log in once.
 4. The request reaches **Radarr**, whose own login is off. Its port listens only on `127.0.0.1`, so the only way in from the network is through steps 2 and 3.
 
-Jellyfin, Jellyseerr and TREK keep their own accounts, because TV apps and other people use them. PairDrop is open to every device at home.
+Jellyfin, Jellyseerr, TREK and Gramps Web keep their own accounts, because TV apps and other people use them. PairDrop is open to every device at home.
 
 ### And when someone asks for a film
 
@@ -197,7 +197,7 @@ A small pipeline where each app does one job:
 
 ### `monitoring`: is it up, and what is it using
 
-- **Uptime Kuma** checks 18 services every minute by container name (Neko's monitor is paused while Neko is off). It also publishes a status page.
+- **Uptime Kuma** checks 19 services every minute by container name (Neko's monitor is paused while Neko is off). It also publishes a status page.
 - **Beszel** keeps the history of CPU, memory, disk, network and GPU for the host and for every container. Its agent reads Docker through a read-only socket proxy, never the socket itself.
 
 ![Beszel: CPU and memory history for the host and per container](docs/screens/beszel.png)
@@ -235,6 +235,10 @@ A small pipeline where each app does one job:
 ### `finance`: personal spending
 
 [Firefly III](https://www.firefly-iii.org/) keeps accounts, transactions, categories, budgets and reports. Data goes in by hand or from the bank's CSV export, through Firefly's **Data Importer**, which stays switched off (a Compose profile) except while importing. Firefly logs you in from Tinyauth's identity header, so there is no second password, and it stores everything in one SQLite file under `DATA_ROOT`. Its REST API, read with a token on the internal network, is the money source for a future personal dashboard.
+
+### `genealogy`: the family tree
+
+[Gramps Web](https://www.grampsweb.org/) keeps the family history: people, relationships, events, photos, documents, sources and maps of the places they lived in. It imports and exports GEDCOM, and has its own accounts so relatives can use it too.
 
 ## Design decisions
 
